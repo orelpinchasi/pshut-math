@@ -219,8 +219,8 @@ for q in BAG["q"]:
         full = os.path.exists(f"sol/{s['k']}.json")
         sol_link = f'<a class="go" href="{s["k"]}.html">▶ פתרון מלא בווידאו</a>' if full else f'<a href="{s["k"]}.html">דף המועד ←</a>'
         rows += (f'<tr><td><b>{E(sess_name(s))}</b> <small>{E(s.get("hy","").replace(chr(34),"״"))}</small></td>'
-                 f'<td><a href="{E(s["pdf"])}" target="_blank" rel="noopener">השאלון</a></td>'
-                 f'<td><a href="{E(s["sol"])}" target="_blank" rel="noopener">פתרון רשמי</a></td><td>{sol_link}</td></tr>')
+                 + (f'<td><a href="{E(s["pdf"])}" target="_blank" rel="noopener">השאלון</a></td>' if s.get("pdf") else '<td>–</td>')
+                 + (f'<td><a href="{E(s["sol"])}" target="_blank" rel="noopener">פתרון רשמי</a></td>' if s.get("sol") else '<td>–</td>') + f'<td>{sol_link}</td></tr>')
     years = sorted({s["k"].split("_")[1] for s in q["ss"]})
     title = f"בגרות {qid[2:]} ({qid}) במתמטיקה {lv} – כל המועדים {years[0]}–{years[-1]} עם פתרונות | {SITE}"
     desc = f"פתרון בגרות {qid[2:]} – שאלון {qid}, {lv}, {nm} (כיתה {gr}): כל בחינות הבגרות {years[0]}–{years[-1]}, חורף וקיץ, עם השאלון והפתרון, וסרטוני הסבר לכל נושא בשאלון."
@@ -243,6 +243,7 @@ for q in BAG["q"]:
          + CTA(up)
          + f'<h2>בחינות קודמות ופתרונות</h2><div class="tw"><table><thead><tr><th>מועד</th><th>שאלון</th><th>פתרון</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>'
          + f'<p class="note">דף נוסחאות: <a href="{E(BAG["formula"].get(lv[0], ""))}" target="_blank" rel="noopener">דף הנוסחאות ל{E(lv)}</a></p>'
+         + f'<p class="note">📚 <a href="{lv[0]}-yehidot.html">כל הבגרות במתמטיקה {E(lv)} – שני השאלונים וכל המועדים</a></p>'
          + f'<h2>סרטוני הסבר לפי הנושאים בשאלון</h2>{parts}' + faq_html,
          [(SITE, "index.html"), ("בחינות בגרות", "bagrut/"), (f"שאלון {qid}", f"bagrut/{qid}.html")],
          [itemlist(pids), faq_ld])
@@ -260,9 +261,9 @@ for q in BAG["q"]:
              f"בחינת הבגרות במתמטיקה {qid} ({lv}, {nm}) – {nm_s}" + (f" ({hy})" if hy else "") + ": השאלון המקורי, הפתרון הרשמי של משרד החינוך וסרטוני הסבר לכל נושא בשאלון.",
              f"בגרות {qid} – {nm_s}",
              f'<p class="lead">בחינת הבגרות במתמטיקה <b>{qid}</b> ({E(lv)}, {E(nm)}, כיתה {E(gr)}) – <b>{E(nm_s)}</b>' + (f" {E(hy)}" if hy else "") + '. '
-             f'כאן השאלון המקורי והפתרון הרשמי של משרד החינוך, וסרטוני הסבר על הנושאים שמופיעים בשאלון.</p>'
-             f'<div class="boxes"><a class="box" href="{E(s["pdf"])}" target="_blank" rel="noopener"><b>📄 השאלון</b><span>{qid} – {E(nm_s)}</span></a>'
-             f'<a class="box" href="{E(s["sol"])}" target="_blank" rel="noopener"><b>✅ פתרון רשמי</b><span>משרד החינוך</span></a>'
+             + ('כאן השאלון המקורי והפתרון הרשמי של משרד החינוך' if s.get("sol") else 'כאן השאלון המקורי') + ', וסרטוני הסבר על הנושאים שמופיעים בשאלון.</p>'
+             + '<div class="boxes">' + (f'<a class="box" href="{E(s["pdf"])}" target="_blank" rel="noopener"><b>📄 השאלון</b><span>{qid} – {E(nm_s)}</span></a>' if s.get("pdf") else "")
+             + (f'<a class="box" href="{E(s["sol"])}" target="_blank" rel="noopener"><b>✅ פתרון רשמי</b><span>משרד החינוך</span></a>' if s.get("sol") else "") +
              f'<a class="box" href="{E(BAG["formula"].get(lv[0], ""))}" target="_blank" rel="noopener"><b>📐 דף נוסחאות</b><span>{E(lv)}</span></a></div>'
              + CTA(up)
              + (f'<h2>סרטונים לשאלות מהמועד הזה</h2>' + vlist(sv, up) if sv else "")
@@ -311,16 +312,59 @@ for q in BAG["q"]:
         desc = f"פתרון בגרות {qid[2:]} {nm_s}: פתרון מלא לבחינת הבגרות במתמטיקה {qid} ({lv}) – סרטון הסבר לכל שאלה, פתרון כתוב לכל סעיף ותשובות סופיות."
         page(f"bagrut/{s['k']}.html", title, desc, f"פתרון בגרות {qid} – {nm_s}",
              f'<p class="lead">פתרון מלא לבחינת הבגרות <b>{qid}</b> ({E(lv)}, {E(nm)}) – <b>{E(nm_s)}</b>. לכל שאלה: סרטון הסבר, הדרך בכל סעיף והתשובה הסופית.</p>'
-             f'<p class="note"><a href="{E(s["pdf"])}" target="_blank" rel="noopener">השאלון המקורי</a> · <a href="{E(s["sol"])}" target="_blank" rel="noopener">הפתרון הרשמי של משרד החינוך</a> · <a href="{qid}.html">כל המועדים של שאלון {qid}</a></p>'
+             f'<p class="note"><a href="{E(s["pdf"])}" target="_blank" rel="noopener">השאלון המקורי</a> · ' + (f'<a href="{E(s["sol"])}" target="_blank" rel="noopener">הפתרון הרשמי של משרד החינוך</a> · ' if s.get("sol") else "") + f'<a href="{qid}.html">כל המועדים של שאלון {qid}</a></p>'
              + toc + CTA(up) + qs
              + '<script>(function(){var t=+new URLSearchParams(location.search).get("t"),v=location.hash&&document.querySelector(location.hash+" video");if(t&&v){v.preload="metadata";v.addEventListener("loadedmetadata",function(){v.currentTime=t},{once:true});v.load()}})()</script>',
              [(SITE, "index.html"), ("בחינות בגרות", "bagrut/"), (f"שאלון {qid}", f"bagrut/{qid}.html"), (nm_s, f"bagrut/{s['k']}.html")],
              [{"@context": "https://schema.org", "@graph": vids}] if vids else None)
 
+# ---------- דפי מרכז לפי רמה: 3 / 4 / 5 יחידות ----------
+LV_CODES = {"3": ("3a", "3b"), "4": ("4a", "4b"), "5": ("5a", "5b")}
+lv_cards = ""
+for n, gc in LV_CODES.items():
+    qs_l = [q for q in BAG["q"] if q["lv"][0] == n]
+    if not qs_l: continue
+    lv = qs_l[0]["lv"].replace('"', "״"); up = "../"
+    boxes = "".join(f'<a class="box" href="{q["id"]}.html"><b>שאלון {q["id"]}</b><span>{E(q["nm"])} · כיתה {E(q["gr"].replace(chr(34),"״"))} · {E(q.get("w",""))} מהציון</span></a>' for q in qs_l)
+    sess, nfull, allyears = "", 0, set()
+    for q in qs_l:
+        li = []
+        for s_ in q["ss"]:
+            full = os.path.exists(f"sol/{s_['k']}.json"); nfull += full; allyears.add(s_["k"].split("_")[1])
+            li.append(f'<li><a href="{s_["k"]}.html">{q["id"]} – {E(sess_name(s_))}</a>' + (' <small>▶ פתרון מלא בווידאו</small>' if full else "") + "</li>")
+        sess += f'<h3>שאלון {q["id"]} – {E(q["nm"])}</h3><ul class="cols">' + "".join(li) + "</ul>"
+    yrs = sorted(allyears)
+    tl_l = "".join(f'<li><a href="../m/topic-{tid}.html">{E(t["name"])}</a></li>' for tid, t in TOPICS.items()
+                   if tid in HAS_VID and topic_groups.get(tid, set()) & set(gc))
+    grp = "".join(f'<li><a href="../m/{GSLUG[c]}.html">{E(GNAME[c])} – כל סרטוני ההסבר</a></li>' for c in gc)
+    faq = [(f"כמה שאלונים יש בבגרות במתמטיקה {lv}?",
+            f"בבגרות במתמטיקה {lv} יש {len(qs_l)} שאלונים: " + "; ".join(f'{q["id"]} ({q["nm"]}, כיתה {q["gr"].replace(chr(34),"״")}' + (f', {q["w"]} מהציון' if q.get("w") else "") + ")" for q in qs_l) + "."),
+           (f"איפה יש בחינות בגרות קודמות עם פתרונות ל{lv}?",
+            f"בדף הזה יש קישור ל-{sum(len(q['ss']) for q in qs_l)} מועדים מהשנים {yrs[0]}–{yrs[-1]}, ולכל מועד השאלון והפתרון הרשמי של משרד החינוך"
+            + (f"; ל-{nfull} מהם יש גם פתרון מלא בווידאו." if nfull else ".")),
+           (f"איפה דף הנוסחאות ל{lv}?", f"דף הנוסחאות הרשמי ל{lv} מקושר בדף הזה, מתחת לרשימת השאלונים.")]
+    faq_html = f'<h2>שאלות נפוצות על בגרות {E(lv)}</h2><div class="faq">' + "".join(f'<details><summary>{E(a)}</summary><p>{E(b)}</p></details>' for a, b in faq) + "</div>"
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in faq]}
+    ids_l = [i for q in qs_l for p_ in q["parts"] for i in [x[0] for x in p_["v"]]]
+    page(f"bagrut/{n}-yehidot.html",
+         f"בגרות במתמטיקה {lv} – שאלונים {', '.join(q['id'] for q in qs_l)} ופתרונות | {SITE}",
+         f"בגרות במתמטיקה {lv}: שאלונים " + " ו-".join(q["id"] for q in qs_l) + f" – כל המועדים {yrs[0]}–{yrs[-1]} עם השאלון והפתרון הרשמי, דף נוסחאות וסרטוני הסבר לכל נושא. בחינם.",
+         f"בגרות במתמטיקה {lv}",
+         f'<p class="lead">כל מה שצריך לבגרות במתמטיקה <b>{E(lv)}</b> במקום אחד: {len(qs_l)} השאלונים, כל המועדים מהשנים {yrs[0]}–{yrs[-1]} עם השאלון והפתרון הרשמי, וסרטוני הסבר לפי נושא.</p>'
+         f'<div class="boxes">{boxes}</div>'
+         f'<p class="note">📐 <a href="{E(BAG["formula"].get(n, ""))}" target="_blank" rel="noopener">דף הנוסחאות ל{E(lv)}</a></p>'
+         + CTA(up) + f'<h2>כל המועדים</h2>{sess}'
+         + f'<h2>סרטוני הסבר לפי שאלון</h2><ul class="toc">{grp}</ul>'
+         + (f'<h2>הנושאים ב{E(lv)}</h2><ul class="cols">{tl_l}</ul>' if tl_l else "") + faq_html,
+         [(SITE, "index.html"), ("בחינות בגרות", "bagrut/"), (lv, f"bagrut/{n}-yehidot.html")],
+         [itemlist(ids_l), faq_ld])
+    lv_cards += f'<a class="box" href="{n}-yehidot.html"><b>{E(lv)}</b><span>שאלונים {" ו-".join(q["id"] for q in qs_l)}</span></a>'
+
 page("bagrut/index.html", f"בחינות בגרות במתמטיקה עם פתרונות – 3, 4 ו-5 יחידות | {SITE}",
      "כל בחינות הבגרות במתמטיקה בתוכנית החדשה: שאלונים 35371, 35372, 35471, 35472, 35571, 35572 – כל המועדים עם שאלון, פתרון וסרטוני הסבר.",
      "בחינות בגרות במתמטיקה – שאלונים ופתרונות",
-     f'<p class="lead">בחרו שאלון: כל המועדים משנת 2022 ועד היום, עם השאלון, הפתרון הרשמי וסרטוני הסבר לכל נושא. לחלק מהמועדים יש גם פתרון מלא בווידאו.</p><div class="boxes">{bag_cards}</div>' + CTA("../")
+     f'<p class="lead">בחרו שאלון: כל המועדים משנת 2022 ועד היום, עם השאלון, הפתרון הרשמי וסרטוני הסבר לכל נושא. לחלק מהמועדים יש גם פתרון מלא בווידאו.</p><div class="boxes">{lv_cards}</div><h2>כל השאלונים</h2><div class="boxes">{bag_cards}</div>' + CTA("../")
      + f'<p class="note">רוצים לתרגל לפי נושא? <a href="../m/">כל הסרטונים לפי כיתה ונושא</a> · <a href="../bagrut.html">עמוד הבגרות באתר</a></p>',
      [(SITE, "index.html"), ("בחינות בגרות", "bagrut/")])
 
