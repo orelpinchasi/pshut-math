@@ -183,9 +183,13 @@ for code, slug, short, full, grades, (lv, gk) in GROUPS:
     lead = (f"<p class=\"lead\">כל סרטוני ההסבר במתמטיקה ל<b>{E(short)}</b> – {len(allids)} סרטונים לפי הנושאים בתוכנית הלימודים: "
             + ", ".join(E(TOPICS[t]["name"]) for t in tids[:8]) + (" ועוד" if len(tids) > 8 else "") + ". "
             + ("מתאים לתרגול לקראת מבחנים ולחזרה על החומר." if is_mid else f"מתאים לכיתות {E(grades)} ולהכנה לבגרות.") + "</p>")
+    # כותרת לגוגל: מתחילה במילים שמחפשים ("מתמטיקה כיתה ט׳" / "מתמטיקה 4 יחידות שאלון 35471"), עד 60 תווים
+    kw = f"מתמטיקה כיתה {grades}" if is_mid else f"מתמטיקה {full.split(' – ')[0]} שאלון {BAG_FOR.get(code, '')}".strip()
+    seo_title = next(t for t in (f"{kw} – סרטוני הסבר ותרגול | {SITE}", f"{kw} – סרטוני הסבר ותרגול",
+                                 f"{kw} – סרטוני הסבר") if len(t) <= 60 or t.endswith("הסבר"))
     page(f"m/{slug}.html",
-         f"{full} – כל סרטוני ההסבר והתרגול | {SITE}",
-         f"{full}: {len(allids)} סרטוני הסבר ותרגול לפי נושאים – " + ", ".join(TOPICS[t]["name"] for t in tids[:5]) + ". בחינם.",
+         seo_title,
+         f"{kw}: {len(allids)} סרטוני הסבר ותרגול לפי נושאים – " + ", ".join(TOPICS[t]["name"] for t in tids[:5]) + ". בחינם.",
          f"{full} – סרטוני הסבר לפי נושא",
          lead + toc + bag + CTA(up) + sections,
          [(SITE, "index.html"), ("כל הנושאים", "m/"), (short, f"m/{slug}.html")],
