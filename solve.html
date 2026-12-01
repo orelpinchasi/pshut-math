@@ -1264,7 +1264,7 @@ function scoreVideo(v, L){
   return {sc, why: why[0] || "באותו נושא", strong: exHit || (hits >= 3 && qh >= 2)};
 }
 function vCard(v, why){
-  return `<button class="vc" data-id="${v.id}" data-t="${esc(v.title)}"><span class="th"><img src="t/${v.id}.webp" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v.id}/mqdefault.jpg'"></span>
+  return `<button class="vc" data-id="${v.id}" data-t="${esc(v.title)}"><span class="th"><img src="t/${v.id}.webp" alt="${esc(v.title)}" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v.id}/mqdefault.jpg'"></span>
     <span><span class="vt">${esc(v.title)}</span><span class="why">${why}</span></span></button>`;
 }
 async function showMatches(L){

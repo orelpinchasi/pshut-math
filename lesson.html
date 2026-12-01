@@ -929,7 +929,7 @@ function videosFor(e, n = 3){
       return { v, sc }; })
     .filter(x => x.sc >= 5).sort((a, b) => b.sc - a.sc).slice(0, n).map(x => x.v);
 }
-function vCard(v){ return `<button class="vc" data-id="${v.id}" data-t="${esc(v.title)}"><span class="th"><img src="t/${v.id}.webp" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v.id}/mqdefault.jpg'"></span><span class="vt">${esc(v.title)}</span></button>`; }
+function vCard(v){ return `<button class="vc" data-id="${v.id}" data-t="${esc(v.title)}"><span class="th"><img src="t/${v.id}.webp" alt="${esc(v.title)}" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v.id}/mqdefault.jpg'"></span><span class="vt">${esc(v.title)}</span></button>`; }
 function openVideo(id, t){ NA.pause(); vid++; vqueue = []; vplaying = false; $("#ytf").src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`; $("#ytt").textContent = t || ""; $("#ytl").href = `https://youtu.be/${id}`; $("#ytm").classList.add("on"); }
 document.addEventListener("click", e => { const b = e.target.closest(".vc"); if (b) openVideo(b.dataset.id, b.dataset.t); });
 $("#ytx").onclick = () => { $("#ytm").classList.remove("on"); $("#ytf").src = ""; };
