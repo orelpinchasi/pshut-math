@@ -298,7 +298,7 @@ nav.links a.free-nav{background:#f5b83d;color:#141b3a;opacity:1;font-weight:800;
         <div><b>ז׳–יב׳</b><span>מכל הכיתות</span></div>
       </div>
     </div>
-    <div class="reel"><video id="reelV" src="media/reel-ch14.mp4" poster="media/reel-ch14-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="סרטון הדגמה קצר מתוך שיעור"></video><button type="button" class="rpause" aria-label="עצירת הסרטון" onclick="const v=document.getElementById('reelV');if(v.paused){v.play();this.textContent='⏸';this.setAttribute('aria-label','עצירת הסרטון')}else{v.pause();this.textContent='▶';this.setAttribute('aria-label','הפעלת הסרטון')}">⏸</button><button type="button" class="snd" onclick="const v=document.getElementById('reelV');v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play();}this.textContent=v.muted?'🔊 הפעילו קול':'🔇 השתק'">🔊 הפעילו קול</button></div>
+    <div class="reel"><video id="reelV" data-src="media/reel-ch14.mp4" poster="media/reel-ch14-poster.jpg" muted loop playsinline preload="none" aria-label="סרטון הדגמה קצר מתוך שיעור"></video><button type="button" class="rpause" aria-label="עצירת הסרטון" onclick="const v=document.getElementById('reelV');if(!v.getAttribute('src'))v.src=v.dataset.src;if(v.paused){v.play();this.textContent='⏸';this.setAttribute('aria-label','עצירת הסרטון')}else{v.pause();this.textContent='▶';this.setAttribute('aria-label','הפעלת הסרטון')}">⏸</button><button type="button" class="snd" onclick="const v=document.getElementById('reelV');if(!v.getAttribute('src'))v.src=v.dataset.src;v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play();}this.textContent=v.muted?'🔊 הפעילו קול':'🔇 השתק'">🔊 הפעילו קול</button></div>
   </div>
 </section>
 
@@ -1921,6 +1921,6 @@ if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWo
 <!-- account: הכרטיס שלי -->
 <script src="firebase-config.js"></script>
 <script src="account.js"></script>
-<script>try{if(matchMedia("(prefers-reduced-motion: reduce)").matches){const v=document.getElementById("reelV"),b=document.querySelector(".reel .rpause");if(v){v.removeAttribute("autoplay");v.pause();}if(b){b.textContent="▶";b.setAttribute("aria-label","הפעלת הסרטון")}}}catch(e){}</script>
+<script>/* reel: load the 4MB video only when it scrolls into view (saves data on phones) */try{(function(){const v=document.getElementById("reelV"),b=document.querySelector(".reel .rpause");if(!v)return;const still=matchMedia("(prefers-reduced-motion: reduce)").matches;if(still&&b){b.textContent="▶";b.setAttribute("aria-label","הפעלת הסרטון")}const go=function(){if(!v.getAttribute("src"))v.src=v.dataset.src;if(!still){const p=v.play();if(p&&p.catch)p.catch(function(){})}};if(!("IntersectionObserver" in window)){if(!still)go();return}const io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();if(!still)go()}},{rootMargin:"200px"});io.observe(v)})()}catch(e){}</script>
 </body>
 </html>
