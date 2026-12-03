@@ -195,8 +195,35 @@ for code, slug, short, full, grades, (lv, gk) in GROUPS:
          [(SITE, "index.html"), ("כל הנושאים", "m/"), (short, f"m/{slug}.html")],
          [itemlist(allids)])
 
+# ---------- יסודי א׳–ו׳ (מתוך yesodi-topics.js) ----------
+YES = []   # [(gid, כיתה, תיאור, [(tid, שם, תת-כותרת, טיפ)])]
+if os.path.exists("yesodi-topics.js"):
+    for m in re.finditer(r"^ ?\{id:'(\w+)',t:'([^']*)',(?:lead:'([^']*)'|s:'([^']*)',hint:'([^']*)')",
+                         open("yesodi-topics.js", encoding="utf-8").read(), re.M):
+        clean = lambda x: (x or "").replace("⟦", "").replace("⟧", "")
+        if m.group(3) is not None: YES.append((m.group(1), m.group(2), m.group(3), []))
+        elif YES: YES[-1][3].append((m.group(1), m.group(2), clean(m.group(4)), clean(m.group(5))))
+if YES:
+    up = "../"
+    ntop = sum(len(g[3]) for g in YES)
+    ytoc = '<div class="boxes">' + "".join(f'<a class="box" href="#y-{g[0]}"><b>כיתה {E(g[1])}</b><span>{E(g[2])}</span></a>' for g in YES) + "</div>"
+    ysec = ""
+    for gid, gt, lead_, tps in YES:
+        ysec += (f'<h2 id="y-{gid}">מתמטיקה לכיתה {E(gt)} <a class="more" href="{up}yesodi.html#{gid}">לתרגול של כיתה {E(gt)} ←</a></h2>'
+                 f'<p>{E(lead_)}</p><ul class="cols">'
+                 + "".join(f'<li><a href="{up}yesodi.html#{gid}-{tid}"><b>{E(tn)}</b></a> – {E(ts)}<br><small>💡 {E(th)}</small></li>' for tid, tn, ts, th in tps)
+                 + "</ul>")
+    page("m/yesodi.html",
+         "מתמטיקה ליסודי א׳–ו׳ – הסברים ותרגול לכל נושא",
+         f"מתמטיקה ליסודי, כיתות א׳–ו׳: {ntop} נושאים – " + ", ".join(t[1] for g in YES for t in g[3][:1]) + ". סרטוני הסבר, תרגול, משחקים ודפי עבודה לכל נושא – בחינם.",
+         "מתמטיקה ליסודי א׳–ו׳",
+         f'<p class="lead">כל הנושאים במתמטיקה ליסודי, מכיתה א׳ ועד ו׳ – {ntop} נושאים. בכל נושא: הסבר, תרגול עם פתרון מלא, משחקים ודפי עבודה. הכול בחינם, בשיטת "פשוט להצליח".</p>'
+         + ytoc + f'<p class="note">▶ <a href="{up}yesodi.html">כניסה לאזור היסודי באתר</a> · אחרי ו׳ ממשיכים ל<a href="kita-z.html">מתמטיקה לכיתה ז׳</a></p>'
+         + ysec + CTA(up),
+         [(SITE, "index.html"), ("כל הנושאים", "m/"), ("יסודי א׳–ו׳", "m/yesodi.html")])
+
 # ---------- אינדקס נושאים ----------
-cards = "".join(f'<a class="box" href="{g[1]}.html"><b>{E(g[2])}</b><span>{E(g[3])}</span></a>' for g in GROUPS)
+cards = ('<a class="box" href="yesodi.html"><b>יסודי א׳–ו׳</b><span>מתמטיקה ליסודי – כל הנושאים</span></a>' if YES else "") + "".join(f'<a class="box" href="{g[1]}.html"><b>{E(g[2])}</b><span>{E(g[3])}</span></a>' for g in GROUPS)
 tl = "".join(f'<li><a href="topic-{tid}.html">{E(t["name"])}</a> <small>({sum(1 for v in VIDEOS if v[1]==tid)})</small></li>'
              for tid, t in TOPICS.items() if any(v[1] == tid for v in VIDEOS))
 page("m/index.html", f"סרטוני מתמטיקה לפי כיתה ונושא – ז׳ עד י״ב, 3/4/5 יח״ל | {SITE}",
@@ -382,7 +409,7 @@ open("robots.txt", "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\n\nSit
 
 # ---------- קישורים קבועים בתחתית עמוד הבית ----------
 links = ('<nav class="seo-links" aria-label="מפת האתר"><div class="wrap">'
-         '<div><b>לפי כיתה ושאלון</b>' + "".join(f'<a href="m/{g[1]}.html">{E(g[3])}</a>' for g in GROUPS) + '</div>'
+         '<div><b>לפי כיתה ושאלון</b>' + ('<a href="m/yesodi.html">מתמטיקה ליסודי א׳–ו׳</a>' if YES else "") + "".join(f'<a href="m/{g[1]}.html">{E(g[3])}</a>' for g in GROUPS) + '</div>'
          '<div><b>בחינות בגרות</b>' + "".join(f'<a href="bagrut/{q["id"]}.html">שאלון {q["id"]} – {E(q["lv"].replace(chr(34),"״"))}</a>' for q in BAG["q"]) + '</div>'
          '<div><b>נושאים</b>' + "".join(f'<a href="m/topic-{tid}.html">{E(t["name"])}</a>' for tid, t in TOPICS.items() if any(v[1]==tid for v in VIDEOS)) + '</div>'
          '</div></nav>')
