@@ -222,8 +222,38 @@ if YES:
          + ysec + CTA(up),
          [(SITE, "index.html"), ("כל הנושאים", "m/"), ("יסודי א׳–ו׳", "m/yesodi.html")])
 
+# ---------- דפי עבודה להדפסה (מתוך mishbetzet-data.json) ----------
+WS = json.load(open("mishbetzet-data.json", encoding="utf-8"))["g"] if os.path.exists("mishbetzet-data.json") else []
+if WS:
+    up = "../"
+    WS_LINK = {"z": ("kita-z.html", "מתמטיקה לכיתה ז׳"), "h": ("kita-h.html", "מתמטיקה לכיתה ח׳"),
+               "t": ("kita-t.html", "מתמטיקה לכיתה ט׳"), "y4": ("../bagrut/4-yehidot.html", "בגרות 4 יחידות"),
+               "yy4": ("../bagrut/4-yehidot.html", "בגרות 4 יחידות"), "yy3": ("../bagrut/3-yehidot.html", "בגרות 3 יחידות"),
+               "yb3": ("../bagrut/3-yehidot.html", "בגרות 3 יחידות")}
+    nws = sum(len(s["it"]) for g in WS for s in g["sec"])
+    wtoc = '<div class="boxes">' + "".join(f'<a class="box" href="#w-{E(g["id"])}"><b>{E(g["t"])}</b><span>{(lambda n: "דף אחד" if n == 1 else f"{n} דפים")(sum(len(s["it"]) for s in g["sec"]))}</span></a>' for g in WS) + "</div>"
+    wsec = ""
+    for g in WS:
+        lk = WS_LINK.get(g["id"])
+        wsec += (f'<h2 id="w-{E(g["id"])}">דפי עבודה – {E(g["t"])} <a class="more" href="{up}worksheets.html#{E(g["id"])}">לדפים באתר ←</a></h2>'
+                 + (f'<p>סרטוני הסבר לאותם נושאים: <a href="{lk[0]}">{E(lk[1])}</a></p>' if lk else ""))
+        for s in g["sec"]:
+            wsec += f'<h3>{E(s["t"])}</h3><ul class="cols">' + "".join(
+                f'<li>{E(t)} – ' + " · ".join(f'<a href="{E(u)}" rel="noopener nofollow" target="_blank">{E(l)}</a>' for l, u in f) + "</li>"
+                for t, f in s["it"]) + "</ul>"
+    page("m/worksheets.html",
+         "דפי עבודה במתמטיקה להדפסה – ז׳ עד י״ב | " + SITE,
+         f"דפי עבודה במתמטיקה להדפסה לפי כיתה ונושא: {nws} דפים לכיתות ז׳, ח׳, ט׳ ולתיכון 3 ו-4 יחידות, באדיבות הוצאת משבצת – עם סרטוני הסבר לכל נושא.",
+         "דפי עבודה במתמטיקה להדפסה",
+         f'<p class="lead">{nws} דפי עבודה במתמטיקה לפי כיתה ונושא – לוחצים, מורידים, מדפיסים ומתרגלים. נתקעים? יש סרטון הסבר לכל נושא.</p>'
+         + wtoc + f'<p class="note">▶ <a href="{up}worksheets.html">דפי העבודה באתר</a> · <a href="index.html">כל הסרטונים לפי כיתה ונושא</a></p>'
+         + wsec
+         + '<p class="note">הדפים באדיבות הוצאת "משבצת" ושייכים לה, כל הזכויות שמורות. הם מקושרים לאתר שלה ולא מאוחסנים כאן. מקושרים רק הדפים שמשבצת פרסמה לתלמידים ללא סיסמה.</p>'
+         + CTA(up),
+         [(SITE, "index.html"), ("כל הנושאים", "m/"), ("דפי עבודה", "m/worksheets.html")])
+
 # ---------- אינדקס נושאים ----------
-cards = ('<a class="box" href="yesodi.html"><b>יסודי א׳–ו׳</b><span>מתמטיקה ליסודי – כל הנושאים</span></a>' if YES else "") + "".join(f'<a class="box" href="{g[1]}.html"><b>{E(g[2])}</b><span>{E(g[3])}</span></a>' for g in GROUPS)
+cards = ('<a class="box" href="yesodi.html"><b>יסודי א׳–ו׳</b><span>מתמטיקה ליסודי – כל הנושאים</span></a>' if YES else "") + "".join(f'<a class="box" href="{g[1]}.html"><b>{E(g[2])}</b><span>{E(g[3])}</span></a>' for g in GROUPS) + ('<a class="box" href="worksheets.html"><b>דפי עבודה</b><span>דפי עבודה להדפסה לפי כיתה</span></a>' if WS else "")
 tl = "".join(f'<li><a href="topic-{tid}.html">{E(t["name"])}</a> <small>({sum(1 for v in VIDEOS if v[1]==tid)})</small></li>'
              for tid, t in TOPICS.items() if any(v[1] == tid for v in VIDEOS))
 page("m/index.html", f"סרטוני מתמטיקה לפי כיתה ונושא – ז׳ עד י״ב, 3/4/5 יח״ל | {SITE}",
@@ -409,7 +439,7 @@ open("robots.txt", "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\n\nSit
 
 # ---------- קישורים קבועים בתחתית עמוד הבית ----------
 links = ('<nav class="seo-links" aria-label="מפת האתר"><div class="wrap">'
-         '<div><b>לפי כיתה ושאלון</b>' + ('<a href="m/yesodi.html">מתמטיקה ליסודי א׳–ו׳</a>' if YES else "") + "".join(f'<a href="m/{g[1]}.html">{E(g[3])}</a>' for g in GROUPS) + '</div>'
+         '<div><b>לפי כיתה ושאלון</b>' + ('<a href="m/yesodi.html">מתמטיקה ליסודי א׳–ו׳</a>' if YES else "") + "".join(f'<a href="m/{g[1]}.html">{E(g[3])}</a>' for g in GROUPS) + ('<a href="m/worksheets.html">דפי עבודה במתמטיקה להדפסה</a>' if WS else "") + '</div>'
          '<div><b>בחינות בגרות</b>' + "".join(f'<a href="bagrut/{q["id"]}.html">שאלון {q["id"]} – {E(q["lv"].replace(chr(34),"״"))}</a>' for q in BAG["q"]) + '</div>'
          '<div><b>נושאים</b>' + "".join(f'<a href="m/topic-{tid}.html">{E(t["name"])}</a>' for tid, t in TOPICS.items() if any(v[1]==tid for v in VIDEOS)) + '</div>'
          '</div></nav>')
