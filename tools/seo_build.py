@@ -451,3 +451,12 @@ else:
     s = s.replace("</footer>", block + "\n</footer>", 1) if "</footer>" in s else s.replace("</body>", block + "\n</body>", 1)
 open("index.html", "w", encoding="utf-8").write(s)
 print(f"{len(PAGES)} pages, {len(urls)} sitemap urls")
+
+# ---------- בדיקת קישורים פנימיים שבורים (אזהרה בלבד) ----------
+try:
+    import subprocess, sys as _sys
+    _r = subprocess.run([_sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "seo", "check_links.py")],
+                        capture_output=True, text=True)
+    print(_r.stdout.strip().splitlines()[-1] if _r.returncode == 0 else "WARNING broken links:\n" + _r.stdout.strip())
+except Exception as _e:
+    print("link check skipped:", _e)
