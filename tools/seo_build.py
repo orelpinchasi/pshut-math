@@ -154,7 +154,18 @@ for tid, t in TOPICS.items():
         rel_html = '<h2>נושאים קשורים</h2><ul class="toc">' + "".join(f'<li><a href="topic-{o}.html">{E(TOPICS[o]["name"])}</a></li>' for o in rel)
         rel_html += "".join(f'<li><a href="../bagrut/{BAG_FOR[g]}.html">📝 בגרות – שאלון {BAG_FOR[g]}: כל המועדים</a></li>' for g in gs if g in BAG_FOR)
         rel_html += "</ul>"
-    intro = (f"<p class=\"lead\">{len(ids)} סרטוני הסבר ותרגול בנושא <b>{E(name)}</b>"
+    # המועדים האחרונים של שאלון הבגרות שהנושא שייך אליו (ss ממוין מהחדש לישן)
+    BQ = {q["id"]: q for q in BAG["q"]}
+    recent = ""
+    for g in gs:
+        q = BQ.get(BAG_FOR.get(g, ""))
+        if not q: continue
+        for s in q["ss"][:3]:
+            if os.path.exists(f"bagrut/{s['k']}.html") or not os.path.exists(f"sol/{s['k']}.json"):
+                recent += f'<li><a href="../bagrut/{s["k"]}.html">בגרות {q["id"]} – {E(s["lbl"].replace(" · ", " "))}</a></li>'
+    if recent:
+        rel_html += '<h2>בחינות בגרות אחרונות בנושא</h2><ul class="toc">' + recent + "</ul>"
+    intro =(f"<p class=\"lead\">{len(ids)} סרטוני הסבר ותרגול בנושא <b>{E(name)}</b>"
              + (f" – ל{E(where)}" if where else "")
              + ". כל נושא מוסבר מהקל אל הקשה: קודם הרעיון, אחר כך תרגילים, ובסוף שאלות בסגנון בגרות. הכול בחינם, בשיטת \"פשוט להצליח\".</p>")
     page(f"m/topic-{tid}.html",
