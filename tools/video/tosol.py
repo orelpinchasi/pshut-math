@@ -17,6 +17,7 @@ def tex(x):
 def strip(h):
   # סגנון 2: שברים ושורשים הופכים ל-LaTeX, כדי שבפתרון הכתוב באתר יופיעו כמו בסרטון
   h=re.sub(r'<(?=[\s0-9])','\x01',h)   # סימן "קטן מ" בתוך נוסחה (לא תגית)
+  h=re.sub(r'<sub>([^<]*)</sub>',lambda m:"_{"+m.group(1)+"}",h)   # S<sub>x</sub> → S_{x}
   for _ in range(30):
     h0=h
     h=re.sub(r'<span class="sq"><i>√</i><span>([^<]*)</span></span>',lambda m:"\\sqrt{"+m.group(1)+"}",h)
