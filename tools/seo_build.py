@@ -275,6 +275,41 @@ page("m/index.html", f"סרטוני מתמטיקה לפי כיתה ונושא �
      [(SITE, "index.html"), ("כל הנושאים", "m/")])
 
 # ---------- בגרות ----------
+# כל שאלה בדף מועד מקושרת לדף הנושא שלה (לפי מילים בכותרת השאלה; מעדיפים נושא מהשאלון עצמו)
+Q_TOPIC_RULES = [
+    (r"התפלגות נורמלית|סטטיסטיקה|ממוצע|מתאם|רגרסיה", ["stats"]),
+    (r"הסתברות", ["prob"]),
+    (r"פיתגורס", ["pythagoras"]),
+    (r"דמיון", ["similarity"]),
+    (r"פונקציה טריגונומטרית|פונקציית טריגו", ["trig-func"]),
+    (r"(?<!פונקציה )טריגונומטרי", ["trig-plane", "trig-right"]),
+    (r"גדילה|דעיכה", ["growth"]),
+    (r"קו ישר|קווים ישרים|קוויות|תכנון ליניארי", ["linear"]),
+    (r"מודל ריבועי|פרבולה", ["quadratic", "analytic"]),
+    (r"אנליטית|מערכת צירים|משיק", ["analytic"]),
+    (r"מעגל", ["circle"]),
+    (r"משולש|דלתון|טרפז|מרובע|גאומטרי", ["geometry", "combo"]),
+    (r"וקטור", ["vectors"]),
+    (r"תיבה|גליל|חרוט|קוביות|מנסרה|פירמידה|מרחב", ["trig-space", "vectors"]),
+    (r"סדר[הו]", ["sequences"]),
+    (r"מרוכבים", ["complex"]),
+    (r"\be\b|ln|מעריכית|לוגריתמ", ["calc-exp"]),
+    (r"קיצון", ["extremum"]),
+    (r"חקירת פונקציה|פונקציה טריגונומטרית|פונקציה רציונלית|פונקציית שורש|פונקציה עם", ["calc"]),
+    (r"שטח מתחת|אינטגרל", ["integrals"]),
+]
+HAS_V = {v[1] for v in VIDEOS}
+def q_topics(title, qid, limit=2):
+    g = next((c for c, q in BAG_FOR.items() if q == qid), None)
+    mine = {t for v in VIDEOS if g in codes(v) for t in [v[1]]}
+    out = []
+    for rx, cands in Q_TOPIC_RULES:
+        if not re.search(rx, title): continue
+        c = [t for t in cands if t in HAS_V and t in TOPICS]
+        pick = next((t for t in c if t in mine), c[0] if c else None)
+        if pick and pick not in out: out.append(pick)
+        if len(out) >= limit: break
+    return out
 SEASON = {"1": "חורף", "6": "קיץ מועד א", "8": "קיץ מועד ב"}
 def sess_name(s): return s["lbl"].replace(" · ", " ")
 bag_cards = ""
@@ -378,7 +413,9 @@ for q in BAG["q"]:
                     vo["hasPart"] = [{"@type": "Clip", "name": f"סעיף {c['l']}", "startOffset": int(c["t0"]), "endOffset": int(c["t1"]),
                                       "url": f"{BASE}bagrut/{s['k']}.html?t={int(c['t0'])}#q{x['n']}"} for c in x["ch"]]
                 vids.append(vo)
-            qs += f'<section class="q" id="q{x["n"]}"><h2>שאלה {x["n"]} – {E(x.get("t",""))}</h2>{vid}{steps}</section>'
+            qt = q_topics(x.get("t", ""), qid)
+            tl_q = ('<p class="note">📚 סרטוני הסבר בנושא: ' + " · ".join(f'<a href="../m/topic-{t}.html">{E(TOPICS[t]["name"])}</a>' for t in qt) + "</p>") if qt else ""
+            qs += f'<section class="q" id="q{x["n"]}"><h2>שאלה {x["n"]} – {E(x.get("t",""))}</h2>{tl_q}{vid}{steps}</section>'
         toc = '<ul class="toc">' + "".join(f'<li><a href="#q{x["n"]}">שאלה {x["n"]} – {E(x.get("t",""))}</a></li>' for x in d["q"]) + "</ul>"
         title = f"פתרון בגרות {qid[2:]} ({qid}) {nm_s} – פתרון מלא בווידאו לכל השאלות | {SITE}"
         desc = f"פתרון בגרות {qid[2:]} {nm_s}: פתרון מלא לבחינת הבגרות במתמטיקה {qid} ({lv}) – סרטון הסבר לכל שאלה, פתרון כתוב לכל סעיף ותשובות סופיות."
