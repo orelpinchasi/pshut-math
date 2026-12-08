@@ -312,6 +312,24 @@ def q_topics(title, qid, limit=2):
     return out
 SEASON = {"1": "חורף", "6": "קיץ מועד א", "8": "קיץ מועד ב"}
 def sess_name(s): return s["lbl"].replace(" · ", " ")
+def sess_faq(q, s, lv, nm, solved=None, nsv=0, nq=0):
+    """שאלות נפוצות לדף מועד – רק מתוך הנתונים. מחזיר (html, FAQPage)."""
+    qid, nm_s = q["id"], sess_name(s); hy = s.get("hy", "").replace('"', "״")
+    f = [(f"מתי התקיימה בחינת הבגרות {qid} {nm_s}?",
+          f"בחינת הבגרות במתמטיקה {qid} ({lv}, {nm}) התקיימה ב{nm_s}" + (f", שנת הלימודים {hy}" if hy else "") + ".")]
+    if s.get("pdf"):
+        f.append((f"איפה אפשר למצוא את השאלון והפתרון הרשמי של {qid} {nm_s}?",
+                  "בראש הדף יש קישור לשאלון המקורי" + (" ולפתרון הרשמי של משרד החינוך" if s.get("sol") else "") + ("." if solved else ", וגם לדף הנוסחאות.")))
+    if solved is not None and solved:
+        f.append((f"אילו שאלות פתורות בווידאו במועד הזה?",
+                  (f"כל {len(solved)} השאלות" if len(solved) == nq else f"{len(solved)} שאלות") + " פתורות בווידאו: " + "; ".join(f"שאלה {n} – {t}" if t else f"שאלה {n}" for n, t in solved) + ". לכל שאלה יש גם פתרון כתוב לכל סעיף."))
+    else:
+        f.append((f"יש פתרון בווידאו ל-{qid} {nm_s}?",
+                  (f"בדף יש {nsv} סרטונים לשאלות מהמועד הזה, ו" if nsv else "למועד הזה עדיין אין פתרון מלא בווידאו, אבל ")
+                  + f"יש סרטוני הסבר לכל הנושאים בשאלון {qid}."))
+    html = f'<h2>שאלות נפוצות על {qid} {E(nm_s)}</h2><div class="faq">' + "".join(f'<details><summary>{E(a)}</summary><p>{E(b)}</p></details>' for a, b in f) + "</div>"
+    return html, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in f]}
 bag_cards = ""
 for q in BAG["q"]:
     qid = q["id"]; lv = q["lv"].replace('"', "״"); nm = q["nm"]; gr = q["gr"].replace('"', "״")
@@ -363,6 +381,7 @@ for q in BAG["q"]:
         hy = s.get("hy", "").replace('"', "״")
         sv = [x[0] for x in s.get("v", []) if isinstance(x, (list, tuple)) and x and x[0] in TITLE]
         others = [o for o in q["ss"] if o["k"] != s["k"]][:6]
+        sf_html, sf_ld = sess_faq(q, s, lv, nm, nsv=len(sv))
         page(f"bagrut/{s['k']}.html",
              f"בגרות {qid} {nm_s} – שאלון ופתרון | {SITE}",
              f"בחינת הבגרות במתמטיקה {qid} ({lv}, {nm}) – {nm_s}" + (f" ({hy})" if hy else "") + ": השאלון המקורי, הפתרון הרשמי של משרד החינוך וסרטוני הסבר לכל נושא בשאלון.",
@@ -376,9 +395,9 @@ for q in BAG["q"]:
              + (f'<h2>סרטונים לשאלות מהמועד הזה</h2>' + vlist(sv, up) if sv else "")
              + f'<h2>סרטוני הסבר לפי הנושאים בשאלון {qid}</h2>{parts}'
              + '<h2>מועדים נוספים</h2><ul class="toc">' + "".join(f'<li><a href="{o["k"]}.html">{qid} – {E(sess_name(o))}</a></li>' for o in others)
-             + f'<li><a href="{qid}.html">כל המועדים של שאלון {qid} ←</a></li></ul>',
+             + f'<li><a href="{qid}.html">כל המועדים של שאלון {qid} ←</a></li></ul>' + sf_html,
              [(SITE, "index.html"), ("בחינות בגרות", "bagrut/"), (f"שאלון {qid}", f"bagrut/{qid}.html"), (nm_s, f"bagrut/{s['k']}.html")],
-             [itemlist(pids)])
+             [itemlist(pids), sf_ld])
 
     # דפי מועד עם פתרון מלא
     for s in q["ss"]:
@@ -417,15 +436,17 @@ for q in BAG["q"]:
             tl_q = ('<p class="note">📚 סרטוני הסבר בנושא: ' + " · ".join(f'<a href="../m/topic-{t}.html">{E(TOPICS[t]["name"])}</a>' for t in qt) + "</p>") if qt else ""
             qs += f'<section class="q" id="q{x["n"]}"><h2>שאלה {x["n"]} – {E(x.get("t",""))}</h2>{tl_q}{vid}{steps}</section>'
         toc = '<ul class="toc">' + "".join(f'<li><a href="#q{x["n"]}">שאלה {x["n"]} – {E(x.get("t",""))}</a></li>' for x in d["q"]) + "</ul>"
+        sf_html, sf_ld = sess_faq(q, s, lv, nm, nq=len(d["q"]), solved=[(x["n"], x.get("t", "")) for x in d["q"] if x.get("mp4") and os.path.exists(f"media/bagrut/{s['k']}_{x['n']}.mp4")])
         title = f"פתרון בגרות {qid[2:]} ({qid}) {nm_s} – פתרון מלא בווידאו לכל השאלות | {SITE}"
         desc = f"פתרון בגרות {qid[2:]} {nm_s}: פתרון מלא לבחינת הבגרות במתמטיקה {qid} ({lv}) – סרטון הסבר לכל שאלה, פתרון כתוב לכל סעיף ותשובות סופיות."
         page(f"bagrut/{s['k']}.html", title, desc, f"פתרון בגרות {qid} – {nm_s}",
              f'<p class="lead">פתרון מלא לבחינת הבגרות <b>{qid}</b> ({E(lv)}, {E(nm)}) – <b>{E(nm_s)}</b>. לכל שאלה: סרטון הסבר, הדרך בכל סעיף והתשובה הסופית.</p>'
              f'<p class="note"><a href="{E(s["pdf"])}" target="_blank" rel="noopener">השאלון המקורי</a> · ' + (f'<a href="{E(s["sol"])}" target="_blank" rel="noopener">הפתרון הרשמי של משרד החינוך</a> · ' if s.get("sol") else "") + f'<a href="{qid}.html">כל המועדים של שאלון {qid}</a></p>'
              + toc + CTA(up) + qs
+             + sf_html
              + '<script>(function(){var t=+new URLSearchParams(location.search).get("t"),v=location.hash&&document.querySelector(location.hash+" video");if(t&&v){v.preload="metadata";v.addEventListener("loadedmetadata",function(){v.currentTime=t},{once:true});v.load()}})()</script>',
              [(SITE, "index.html"), ("בחינות בגרות", "bagrut/"), (f"שאלון {qid}", f"bagrut/{qid}.html"), (nm_s, f"bagrut/{s['k']}.html")],
-             [{"@context": "https://schema.org", "@graph": vids}] if vids else None)
+             ([{"@context": "https://schema.org", "@graph": vids}] if vids else []) + [sf_ld])
 
 # ---------- דפי מרכז לפי רמה: 3 / 4 / 5 יחידות ----------
 LV_CODES = {"3": ("3a", "3b"), "4": ("4a", "4b"), "5": ("5a", "5b")}
