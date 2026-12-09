@@ -189,7 +189,8 @@ for code, slug, short, full, grades, (lv, gk) in GROUPS:
     toc = '<ul class="toc">' + "".join(f'<li><a href="#{t}">{E(TOPICS[t]["name"])}</a></li>' for t in tids if any(v[1] == t and code in codes(v) for v in VIDEOS)) + "</ul>"
     bag = ""
     if code in BAG_FOR:
-        bag = f'<p class="note">📝 בחינות בגרות קודמות עם פתרונות: <a href="../bagrut/{BAG_FOR[code]}.html">שאלון {BAG_FOR[code]} – כל המועדים</a></p>'
+        bag = (f'<p class="note">📝 בחינות בגרות קודמות עם פתרונות: <a href="../bagrut/{BAG_FOR[code]}.html">שאלון {BAG_FOR[code]} – כל המועדים</a>'
+               f' · <a href="../bagrut/{code[0]}-yehidot.html">כל הבגרות ב-{code[0]} יחידות</a></p>')
     is_mid = lv == "mid"
     lead = (f"<p class=\"lead\">כל סרטוני ההסבר במתמטיקה ל<b>{E(short)}</b> – {len(allids)} סרטונים לפי הנושאים בתוכנית הלימודים: "
             + ", ".join(E(TOPICS[t]["name"]) for t in tids[:8]) + (" ועוד" if len(tids) > 8 else "") + ". "
@@ -395,7 +396,8 @@ for q in BAG["q"]:
              + (f'<h2>סרטונים לשאלות מהמועד הזה</h2>' + vlist(sv, up) if sv else "")
              + f'<h2>סרטוני הסבר לפי הנושאים בשאלון {qid}</h2>{parts}'
              + '<h2>מועדים נוספים</h2><ul class="toc">' + "".join(f'<li><a href="{o["k"]}.html">{qid} – {E(sess_name(o))}</a></li>' for o in others)
-             + f'<li><a href="{qid}.html">כל המועדים של שאלון {qid} ←</a></li></ul>' + sf_html,
+             + f'<li><a href="{qid}.html">כל המועדים של שאלון {qid} ←</a></li>'
+             + f'<li><a href="{lv[0]}-yehidot.html">כל הבגרות במתמטיקה {E(lv)} – שני השאלונים ←</a></li></ul>' + sf_html,
              [(SITE, "index.html"), ("בחינות בגרות", "bagrut/"), (f"שאלון {qid}", f"bagrut/{qid}.html"), (nm_s, f"bagrut/{s['k']}.html")],
              [itemlist(pids), sf_ld])
 
@@ -441,7 +443,7 @@ for q in BAG["q"]:
         desc = f"פתרון בגרות {qid[2:]} {nm_s}: פתרון מלא לבחינת הבגרות במתמטיקה {qid} ({lv}) – סרטון הסבר לכל שאלה, פתרון כתוב לכל סעיף ותשובות סופיות."
         page(f"bagrut/{s['k']}.html", title, desc, f"פתרון בגרות {qid} – {nm_s}",
              f'<p class="lead">פתרון מלא לבחינת הבגרות <b>{qid}</b> ({E(lv)}, {E(nm)}) – <b>{E(nm_s)}</b>. לכל שאלה: סרטון הסבר, הדרך בכל סעיף והתשובה הסופית.</p>'
-             f'<p class="note"><a href="{E(s["pdf"])}" target="_blank" rel="noopener">השאלון המקורי</a> · ' + (f'<a href="{E(s["sol"])}" target="_blank" rel="noopener">הפתרון הרשמי של משרד החינוך</a> · ' if s.get("sol") else "") + f'<a href="{qid}.html">כל המועדים של שאלון {qid}</a></p>'
+             f'<p class="note"><a href="{E(s["pdf"])}" target="_blank" rel="noopener">השאלון המקורי</a> · ' + (f'<a href="{E(s["sol"])}" target="_blank" rel="noopener">הפתרון הרשמי של משרד החינוך</a> · ' if s.get("sol") else "") + f'<a href="{qid}.html">כל המועדים של שאלון {qid}</a> · <a href="{lv[0]}-yehidot.html">כל הבגרות ב{E(lv)}</a></p>'
              + toc + CTA(up) + qs
              + sf_html
              + '<script>(function(){var t=+new URLSearchParams(location.search).get("t"),v=location.hash&&document.querySelector(location.hash+" video");if(t&&v){v.preload="metadata";v.addEventListener("loadedmetadata",function(){v.currentTime=t},{once:true});v.load()}})()</script>',
