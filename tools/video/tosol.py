@@ -10,6 +10,7 @@ SUP={"⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","ˡ":"l","²":"2","³":"3
 SUB={"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","ₜ":"t","ₙ":"n","ₖ":"k","₊":"+","₋":"-"}
 def tex(x):
   x=x.replace("¹·⁵","^{1.5}")
+  x=re.sub(r"(\w)\u0304",lambda m:"\\bar{"+m.group(1)+"}",x)   # z̄ → \bar{z}
   x=re.sub(r"(\w)\u20d7",lambda m:"\\vec{"+m.group(1)+"}",x)   # u⃗ → \vec{u}
   x=re.sub("["+"".join(SUB)+"]+",lambda m:"_{"+"".join(SUB[c] for c in m.group(0))+"}",x)   # S₁₈ → S_{18}
   x=re.sub("["+"".join(SUP)+"]+",lambda m:"^{"+"".join(SUP[c] for c in m.group(0))+"}",x)   # e²ˣ → e^{2x}
