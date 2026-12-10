@@ -168,9 +168,14 @@ for tid, t in TOPICS.items():
     intro =(f"<p class=\"lead\">{len(ids)} סרטוני הסבר ותרגול בנושא <b>{E(name)}</b>"
              + (f" – ל{E(where)}" if where else "")
              + ". כל נושא מוסבר מהקל אל הקשה: קודם הרעיון, אחר כך תרגילים, ובסוף שאלות בסגנון בגרות. הכול בחינם, בשיטת \"פשוט להצליח\".</p>")
+    # כותרת לגוגל: מתחילה בשם הנושא + "סרטוני הסבר", עד 60 תווים (כמו בדפי הכיתה)
+    n_v = len(ids)
+    t_cands = [f"{name} – סרטוני הסבר ותרגול | {SITE}"] + ([f"{name} – {n_v} סרטוני הסבר ותרגול"] if n_v > 1 else []) + \
+              [f"{name} – סרטוני הסבר ותרגול", f"{name} – סרטוני הסבר"]
+    topic_title = next((t for t in t_cands if len(t) <= 60), t_cands[-1])
     page(f"m/topic-{tid}.html",
-         f"{name} – {len(ids)} סרטוני הסבר ותרגול במתמטיקה | {SITE}",
-         f"{name}: {len(ids)} סרטוני הסבר, תרגול ושאלות בגרות פתורות" + (f" ל{where}" if where else "") + ". לומדים בחינם, צעד אחרי צעד.",
+         topic_title,
+         (f"{name}: {len(ids)} סרטוני הסבר, תרגול ושאלות בגרות פתורות" if len(ids) > 1 else f"{name}: סרטון הסבר, תרגול ושאלות בגרות פתורות") + (f" ל{where}" if where else "") + ". לומדים בחינם, צעד אחרי צעד.",
          f"{name} – סרטוני הסבר ותרגול",
          intro + CTA(up) + sections + rel_html,
          [(SITE, "index.html"), ("כל הנושאים", "m/"), (name, f"m/topic-{tid}.html")],
