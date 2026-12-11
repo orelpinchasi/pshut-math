@@ -46,6 +46,15 @@ def main():
     for page, link in bad:
         print(f"{page}: {link}")
     print(f"{len(pages)} pages checked, {len(bad)} broken internal links")
+    # אזהרה בלבד: סרטון בלי תמונה מקומית t/<id>.webp נטען מיוטיוב (404 מקומי + בקשה נוספת)
+    try:
+        import json
+        vids = json.load(open(os.path.join(ROOT, "videos.json"), encoding="utf-8"))
+        no_th = [v[0] for v in vids if v and not os.path.exists(os.path.join(ROOT, "t", f"{v[0]}.webp"))]
+        if no_th:
+            print(f"WARNING: {len(no_th)} videos without t/<id>.webp thumbnail: {' '.join(no_th[:20])}")
+    except Exception as e:
+        print(f"WARNING: thumbnail check skipped ({e})")
     return 1 if bad else 0
 
 if __name__ == "__main__":
