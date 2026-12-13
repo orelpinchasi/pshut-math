@@ -182,6 +182,9 @@ for tid, t in TOPICS.items():
          [itemlist(ids)])
 
 # ---------- דפי כיתה / שאלון ----------
+# דפי עבודה להדפסה לכל קבוצה (מזהי הקבוצות ב-mishbetzet-data.json) – קישור מדף הכיתה/השאלון ל-m/worksheets.html
+_WSG = {g["id"]: g for g in json.load(open("mishbetzet-data.json", encoding="utf-8"))["g"]} if os.path.exists("mishbetzet-data.json") else {}
+WS_FOR = {"z": ["z"], "h": ["h"], "t": ["t"], "3a": ["yy3"], "3b": ["yb3"], "4a": ["y4", "yy4"]}
 for code, slug, short, full, grades, (lv, gk) in GROUPS:
     tids = CURR[lv][gk]
     up = "../"
@@ -196,6 +199,11 @@ for code, slug, short, full, grades, (lv, gk) in GROUPS:
     if code in BAG_FOR:
         bag = (f'<p class="note">📝 בחינות בגרות קודמות עם פתרונות: <a href="../bagrut/{BAG_FOR[code]}.html">שאלון {BAG_FOR[code]} – כל המועדים</a>'
                f' · <a href="../bagrut/{code[0]}-yehidot.html">כל הבגרות ב-{code[0]} יחידות</a></p>')
+    wsl = [w for w in WS_FOR.get(code, []) if w in _WSG]
+    if wsl:
+        nw = lambda w: sum(len(x["it"]) for x in _WSG[w]["sec"])
+        bag += ('<p class="note">🖨️ דפי עבודה להדפסה: ' + " · ".join(
+            f'<a href="worksheets.html#w-{E(w)}">{E(_WSG[w]["t"])} ({"דף אחד" if nw(w) == 1 else f"{nw(w)} דפים"})</a>' for w in wsl) + "</p>")
     is_mid = lv == "mid"
     lead = (f"<p class=\"lead\">כל סרטוני ההסבר במתמטיקה ל<b>{E(short)}</b> – {len(allids)} סרטונים לפי הנושאים בתוכנית הלימודים: "
             + ", ".join(E(TOPICS[t]["name"]) for t in tids[:8]) + (" ועוד" if len(tids) > 8 else "") + ". "
