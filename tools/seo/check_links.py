@@ -55,6 +55,11 @@ def main():
             print(f"WARNING: {len(no_th)} videos without t/<id>.webp thumbnail: {' '.join(no_th[:20])}")
     except Exception as e:
         print(f"WARNING: thumbnail check skipped ({e})")
+    # אזהרה בלבד: סרטון בגרות בלי media/thumbs/<מועד>_<n>.jpg מקבל og-image.jpg כללי בנתוני VideoObject
+    no_bt = [os.path.basename(f)[:-4] for f in sorted(glob.glob(os.path.join(ROOT, "media", "bagrut", "*.mp4")))
+             if not os.path.exists(os.path.join(ROOT, "media", "thumbs", os.path.basename(f)[:-4] + ".jpg"))]
+    if no_bt:
+        print(f"WARNING: {len(no_bt)} bagrut videos without media/thumbs/<key>.jpg (run tools/video/thumb.py): {' '.join(no_bt[:20])}")
     return 1 if bad else 0
 
 if __name__ == "__main__":
