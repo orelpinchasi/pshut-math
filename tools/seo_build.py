@@ -157,10 +157,11 @@ for tid, t in TOPICS.items():
     # המועדים האחרונים של שאלון הבגרות שהנושא שייך אליו (ss ממוין מהחדש לישן)
     BQ = {q["id"]: q for q in BAG["q"]}
     recent = ""
-    for g in gs:
-        q = BQ.get(BAG_FOR.get(g, ""))
-        if not q: continue
-        for s in q["ss"][:3]:
+    # נושא שמופיע בכמה שאלונים: פחות מועדים לכל שאלון, כדי שהרשימה תישאר קצרה (עד ~4 קישורים)
+    bqs = [BQ[BAG_FOR[g]] for g in gs if BAG_FOR.get(g) in BQ]
+    per = {1: 3, 2: 2}.get(len(bqs), 1)
+    for q in bqs:
+        for s in q["ss"][:per]:
             if os.path.exists(f"bagrut/{s['k']}.html") or not os.path.exists(f"sol/{s['k']}.json"):
                 recent += f'<li><a href="../bagrut/{s["k"]}.html">בגרות {q["id"]} – {E(s["lbl"].replace(" · ", " "))}</a></li>'
     if recent:
