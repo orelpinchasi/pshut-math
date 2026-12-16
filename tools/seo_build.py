@@ -118,6 +118,56 @@ CTA = lambda up: (f'<div class="cta-box"><div><b>רוצים לעקוב אחרי 
 
 PAGES = []
 
+# ---------- שיוך שאלות בגרות לנושאים ----------
+# כל שאלה בדף מועד מקושרת לדף הנושא שלה (לפי מילים בכותרת השאלה; מעדיפים נושא מהשאלון עצמו)
+Q_TOPIC_RULES = [
+    (r"התפלגות נורמלית|סטטיסטיקה|ממוצע|מתאם|רגרסיה", ["stats"]),
+    (r"הסתברות", ["prob"]),
+    (r"פיתגורס", ["pythagoras"]),
+    (r"דמיון", ["similarity"]),
+    (r"פונקציה טריגונומטרית|פונקציית טריגו", ["trig-func"]),
+    (r"(?<!פונקציה )טריגונומטרי", ["trig-plane", "trig-right"]),
+    (r"גדילה|דעיכה", ["growth"]),
+    (r"קו ישר|קווים ישרים|קוויות|תכנון ליניארי", ["linear"]),
+    (r"מודל ריבועי|פרבולה", ["quadratic", "analytic"]),
+    (r"אנליטית|מערכת צירים|משיק", ["analytic"]),
+    (r"מעגל", ["circle"]),
+    (r"משולש|דלתון|טרפז|מרובע|גאומטרי", ["geometry", "combo"]),
+    (r"וקטור", ["vectors"]),
+    (r"תיבה|גליל|חרוט|קוביות|מנסרה|פירמידה|מרחב", ["trig-space", "vectors"]),
+    (r"סדר[הו]", ["sequences"]),
+    (r"מרוכבים", ["complex"]),
+    (r"\be\b|ln|מעריכית|לוגריתמ", ["calc-exp"]),
+    (r"קיצון", ["extremum"]),
+    (r"חקירת פונקציה|פונקציה טריגונומטרית|פונקציה רציונלית|פונקציית שורש|פונקציה עם", ["calc"]),
+    (r"שטח מתחת|אינטגרל", ["integrals"]),
+]
+HAS_V = {v[1] for v in VIDEOS}
+def q_topics(title, qid, limit=2):
+    g = next((c for c, q in BAG_FOR.items() if q == qid), None)
+    mine = {t for v in VIDEOS if g in codes(v) for t in [v[1]]}
+    out = []
+    for rx, cands in Q_TOPIC_RULES:
+        if not re.search(rx, title): continue
+        c = [t for t in cands if t in HAS_V and t in TOPICS]
+        pick = next((t for t in c if t in mine), c[0] if c else None)
+        if pick and pick not in out: out.append(pick)
+        if len(out) >= limit: break
+    return out
+# שאלות בגרות פתורות בווידאו לפי נושא (לדפי הנושא): נושא -> [(מועד, שאלה, כותרת, שם השאלון, שם המועד)]
+SOLVED_BY_TOPIC = {}
+for _q in BAG["q"]:
+    for _s in _q["ss"]:
+        _fp = f"sol/{_s['k']}.json"
+        if not os.path.exists(_fp): continue
+        for _x in json.load(open(_fp, encoding="utf-8"))["q"]:
+            if not (_x.get("mp4") and os.path.exists(f"media/bagrut/{_s['k']}_{_x['n']}.mp4")): continue
+            for _t in q_topics(_x.get("t", ""), _q["id"]):
+                SOLVED_BY_TOPIC.setdefault(_t, []).append((_s["k"], _x["n"], _x.get("t", ""), _q["id"], _s["lbl"].replace(" · ", " ")))
+def _sk(r):   # מהמועד החדש לישן: שנה, ואז חודש (8 > 6 > 1)
+    _, y, m = r[0].split("_"); return (-int(y), -int(m), r[3], r[1])
+for _t in SOLVED_BY_TOPIC: SOLVED_BY_TOPIC[_t].sort(key=_sk)
+
 # ---------- דפי נושא ----------
 topic_groups = {}
 for v in VIDEOS:
@@ -166,6 +216,12 @@ for tid, t in TOPICS.items():
                 recent += f'<li><a href="../bagrut/{s["k"]}.html">בגרות {q["id"]} – {E(s["lbl"].replace(" · ", " "))}</a></li>'
     if recent:
         rel_html += '<h2>בחינות בגרות אחרונות בנושא</h2><ul class="toc">' + recent + "</ul>"
+    # שאלות בגרות אמיתיות שפתורות בווידאו בנושא הזה (עד 8, מהחדשות)
+    sq = SOLVED_BY_TOPIC.get(tid, [])
+    if sq:
+        rel_html += (f'<h2>שאלות בגרות פתורות בווידאו בנושא {E(name)}</h2><ul class="toc">'
+                     + "".join(f'<li><a href="../bagrut/{k}.html#q{n}">בגרות {qd} {E(lb)} – שאלה {n}' + (f': {E(tt)}' if tt else "") + '</a></li>' for k, n, tt, qd, lb in sq[:8])
+                     + "</ul>")
     intro =(f"<p class=\"lead\">{len(ids)} סרטוני הסבר ותרגול בנושא <b>{E(name)}</b>"
              + (f" – ל{E(where)}" if where else "")
              + ". כל נושא מוסבר מהקל אל הקשה: קודם הרעיון, אחר כך תרגילים, ובסוף שאלות בסגנון בגרות. הכול בחינם, בשיטת \"פשוט להצליח\".</p>")
@@ -290,41 +346,6 @@ page("m/index.html", f"סרטוני מתמטיקה לפי כיתה ונושא �
      [(SITE, "index.html"), ("כל הנושאים", "m/")])
 
 # ---------- בגרות ----------
-# כל שאלה בדף מועד מקושרת לדף הנושא שלה (לפי מילים בכותרת השאלה; מעדיפים נושא מהשאלון עצמו)
-Q_TOPIC_RULES = [
-    (r"התפלגות נורמלית|סטטיסטיקה|ממוצע|מתאם|רגרסיה", ["stats"]),
-    (r"הסתברות", ["prob"]),
-    (r"פיתגורס", ["pythagoras"]),
-    (r"דמיון", ["similarity"]),
-    (r"פונקציה טריגונומטרית|פונקציית טריגו", ["trig-func"]),
-    (r"(?<!פונקציה )טריגונומטרי", ["trig-plane", "trig-right"]),
-    (r"גדילה|דעיכה", ["growth"]),
-    (r"קו ישר|קווים ישרים|קוויות|תכנון ליניארי", ["linear"]),
-    (r"מודל ריבועי|פרבולה", ["quadratic", "analytic"]),
-    (r"אנליטית|מערכת צירים|משיק", ["analytic"]),
-    (r"מעגל", ["circle"]),
-    (r"משולש|דלתון|טרפז|מרובע|גאומטרי", ["geometry", "combo"]),
-    (r"וקטור", ["vectors"]),
-    (r"תיבה|גליל|חרוט|קוביות|מנסרה|פירמידה|מרחב", ["trig-space", "vectors"]),
-    (r"סדר[הו]", ["sequences"]),
-    (r"מרוכבים", ["complex"]),
-    (r"\be\b|ln|מעריכית|לוגריתמ", ["calc-exp"]),
-    (r"קיצון", ["extremum"]),
-    (r"חקירת פונקציה|פונקציה טריגונומטרית|פונקציה רציונלית|פונקציית שורש|פונקציה עם", ["calc"]),
-    (r"שטח מתחת|אינטגרל", ["integrals"]),
-]
-HAS_V = {v[1] for v in VIDEOS}
-def q_topics(title, qid, limit=2):
-    g = next((c for c, q in BAG_FOR.items() if q == qid), None)
-    mine = {t for v in VIDEOS if g in codes(v) for t in [v[1]]}
-    out = []
-    for rx, cands in Q_TOPIC_RULES:
-        if not re.search(rx, title): continue
-        c = [t for t in cands if t in HAS_V and t in TOPICS]
-        pick = next((t for t in c if t in mine), c[0] if c else None)
-        if pick and pick not in out: out.append(pick)
-        if len(out) >= limit: break
-    return out
 SEASON = {"1": "חורף", "6": "קיץ מועד א", "8": "קיץ מועד ב"}
 def sess_name(s): return s["lbl"].replace(" · ", " ")
 def sess_faq(q, s, lv, nm, solved=None, nsv=0, nq=0):
