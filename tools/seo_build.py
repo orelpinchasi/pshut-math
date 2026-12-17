@@ -348,6 +348,12 @@ page("m/index.html", f"סרטוני מתמטיקה לפי כיתה ונושא �
 # ---------- בגרות ----------
 SEASON = {"1": "חורף", "6": "קיץ מועד א", "8": "קיץ מועד ב"}
 def sess_name(s): return s["lbl"].replace(" · ", " ")
+def sess_nav(q, s):   # ניווט למועד הקודם (ישן יותר) ולמועד הבא (חדש יותר) של אותו שאלון; ב-ss המועדים מהחדש לישן
+    ss = q["ss"]; i = next(j for j, o in enumerate(ss) if o["k"] == s["k"])
+    prv = ss[i + 1] if i + 1 < len(ss) else None; nxt = ss[i - 1] if i > 0 else None
+    parts = ([f'→ המועד הקודם: <a href="{prv["k"]}.html" rel="prev">{q["id"]} – {E(sess_name(prv))}</a>'] if prv else []) \
+          + ([f'המועד הבא: <a href="{nxt["k"]}.html" rel="next">{q["id"]} – {E(sess_name(nxt))}</a> ←'] if nxt else [])
+    return f'<p class="note sessnav">{" · ".join(parts)}</p>' if parts else ""
 def sess_faq(q, s, lv, nm, solved=None, nsv=0, nq=0):
     """שאלות נפוצות לדף מועד – רק מתוך הנתונים. מחזיר (html, FAQPage)."""
     qid, nm_s = q["id"], sess_name(s); hy = s.get("hy", "").replace('"', "״")
@@ -427,7 +433,7 @@ for q in BAG["q"]:
              + '<div class="boxes">' + (f'<a class="box" href="{E(s["pdf"])}" target="_blank" rel="noopener"><b>📄 השאלון</b><span>{qid} – {E(nm_s)}</span></a>' if s.get("pdf") else "")
              + (f'<a class="box" href="{E(s["sol"])}" target="_blank" rel="noopener"><b>✅ פתרון רשמי</b><span>משרד החינוך</span></a>' if s.get("sol") else "") +
              f'<a class="box" href="{E(BAG["formula"].get(lv[0], ""))}" target="_blank" rel="noopener"><b>📐 דף נוסחאות</b><span>{E(lv)}</span></a></div>'
-             + CTA(up)
+             + sess_nav(q, s) + CTA(up)
              + (f'<h2>סרטונים לשאלות מהמועד הזה</h2>' + vlist(sv, up) if sv else "")
              + f'<h2>סרטוני הסבר לפי הנושאים בשאלון {qid}</h2>{parts}'
              + '<h2>מועדים נוספים</h2><ul class="toc">' + "".join(f'<li><a href="{o["k"]}.html">{qid} – {E(sess_name(o))}</a></li>' for o in others)
@@ -479,7 +485,7 @@ for q in BAG["q"]:
         page(f"bagrut/{s['k']}.html", title, desc, f"פתרון בגרות {qid} – {nm_s}",
              f'<p class="lead">פתרון מלא לבחינת הבגרות <b>{qid}</b> ({E(lv)}, {E(nm)}) – <b>{E(nm_s)}</b>. לכל שאלה: סרטון הסבר, הדרך בכל סעיף והתשובה הסופית.</p>'
              f'<p class="note"><a href="{E(s["pdf"])}" target="_blank" rel="noopener">השאלון המקורי</a> · ' + (f'<a href="{E(s["sol"])}" target="_blank" rel="noopener">הפתרון הרשמי של משרד החינוך</a> · ' if s.get("sol") else "") + f'<a href="{qid}.html">כל המועדים של שאלון {qid}</a> · <a href="{lv[0]}-yehidot.html">כל הבגרות ב{E(lv)}</a></p>'
-             + toc + CTA(up) + qs
+             + sess_nav(q, s) + toc + CTA(up) + qs
              + sf_html
              + '<script>(function(){var t=+new URLSearchParams(location.search).get("t"),v=location.hash&&document.querySelector(location.hash+" video");if(t&&v){v.preload="metadata";v.addEventListener("loadedmetadata",function(){v.currentTime=t},{once:true});v.load()}})()</script>',
              [(SITE, "index.html"), ("בחינות בגרות", "bagrut/"), (f"שאלון {qid}", f"bagrut/{qid}.html"), (nm_s, f"bagrut/{s['k']}.html")],
