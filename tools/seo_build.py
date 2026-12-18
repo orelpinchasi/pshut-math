@@ -336,12 +336,15 @@ if WS:
 
 # ---------- אינדקס נושאים ----------
 cards = ('<a class="box" href="yesodi.html"><b>יסודי א׳–ו׳</b><span>מתמטיקה ליסודי – כל הנושאים</span></a>' if YES else "") + "".join(f'<a class="box" href="{g[1]}.html"><b>{E(g[2])}</b><span>{E(g[3])}</span></a>' for g in GROUPS) + ('<a class="box" href="worksheets.html"><b>דפי עבודה</b><span>דפי עבודה להדפסה לפי כיתה</span></a>' if WS else "")
+lv_top = "".join(f'<a class="box" href="../bagrut/{n}-yehidot.html"><b>בגרות {E(ql[0]["lv"].replace(chr(34), "״"))}</b><span>שאלונים {" ו-".join(q["id"] for q in ql)} – כל המועדים ופתרונות</span></a>'
+                 for n in "345" for ql in [[q for q in BAG["q"] if q["lv"][0] == n]] if ql)   # קיצור לדפי 3/4/5 יחידות
 tl = "".join(f'<li><a href="topic-{tid}.html">{E(t["name"])}</a> <small>({sum(1 for v in VIDEOS if v[1]==tid)})</small></li>'
              for tid, t in TOPICS.items() if any(v[1] == tid for v in VIDEOS))
 page("m/index.html", f"סרטוני מתמטיקה לפי כיתה ונושא – ז׳ עד י״ב, 3/4/5 יח״ל | {SITE}",
      f"{len(VIDEOS)} סרטוני הסבר במתמטיקה: חטיבת ביניים (ז׳–ט׳) ותיכון 3, 4 ו-5 יחידות. בוחרים כיתה או נושא ולומדים בחינם.",
      "סרטוני מתמטיקה לפי כיתה ונושא",
      f'<p class="lead">{len(VIDEOS)} סרטוני הסבר, תרגול ושאלות בגרות פתורות – מכיתה ז׳ ועד 5 יחידות. בחרו כיתה או שאלון:</p><div class="boxes">{cards}</div>'
+     + (f'<h2>בגרות במתמטיקה לפי רמה</h2><div class="boxes">{lv_top}</div>' if lv_top else "")
      + CTA("../") + f'<h2>כל הנושאים</h2><ul class="cols">{tl}</ul>',
      [(SITE, "index.html"), ("כל הנושאים", "m/")])
 
