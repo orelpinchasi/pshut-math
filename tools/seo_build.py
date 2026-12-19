@@ -182,6 +182,14 @@ for tid, t in TOPICS.items():
     name = t["name"]
     gs = sorted(topic_groups.get(tid, []), key=lambda c: ORDER.index(c) if c in ORDER else 99)
     where = ", ".join(GNAME[g] for g in gs if g in GNAME)
+    # גרסה קצרה וקריאה לתיאור ולפסקת הפתיחה: "כיתות ז׳–ט׳ ולשאלונים 471, 571"
+    _k = [g for g in gs if g in ("z", "h", "t")]
+    _q = [GNAME[g].split()[-1] for g in gs if g in GNAME and g not in ("z", "h", "t")]
+    _kl = {"z": "ז׳", "h": "ח׳", "t": "ט׳"}
+    _kp = ("" if not _k else f"כיתה {_kl[_k[0]]}" if len(_k) == 1
+           else "כיתות ז׳ ו-ט׳" if _k == ["z", "t"] else f"כיתות {_kl[_k[0]]}–{_kl[_k[-1]]}")
+    _qp = ("" if not _q else f"שאלון {_q[0]}" if len(_q) == 1 else "שאלונים " + ", ".join(_q))
+    where_s = " ול".join(x for x in (_kp, _qp) if x)
     up = "../"
     sections = ""
     for g in gs:
@@ -222,8 +230,9 @@ for tid, t in TOPICS.items():
         rel_html += (f'<h2>שאלות בגרות פתורות בווידאו בנושא {E(name)}</h2><ul class="toc">'
                      + "".join(f'<li><a href="../bagrut/{k}.html#q{n}">בגרות {qd} {E(lb)} – שאלה {n}' + (f': {E(tt)}' if tt else "") + '</a></li>' for k, n, tt, qd, lb in sq[:8])
                      + "</ul>")
-    intro =(f"<p class=\"lead\">{len(ids)} סרטוני הסבר ותרגול בנושא <b>{E(name)}</b>"
-             + (f" – ל{E(where)}" if where else "")
+    intro =((f"<p class=\"lead\">{len(ids)} סרטוני הסבר ותרגול" if len(ids) > 1 else "<p class=\"lead\">סרטון הסבר ותרגול")
+             + f" בנושא <b>{E(name)}</b>"
+             + (f" – ל{E(where_s)}" if where_s else "")
              + ". כל נושא מוסבר מהקל אל הקשה: קודם הרעיון, אחר כך תרגילים, ובסוף שאלות בסגנון בגרות. הכול בחינם, בשיטת \"פשוט להצליח\".</p>")
     # כותרת לגוגל: מתחילה בשם הנושא + "סרטוני הסבר", עד 60 תווים (כמו בדפי הכיתה)
     n_v = len(ids)
@@ -232,7 +241,7 @@ for tid, t in TOPICS.items():
     topic_title = next((t for t in t_cands if len(t) <= 60), t_cands[-1])
     page(f"m/topic-{tid}.html",
          topic_title,
-         (f"{name}: {len(ids)} סרטוני הסבר, תרגול ושאלות בגרות פתורות" if len(ids) > 1 else f"{name}: סרטון הסבר, תרגול ושאלות בגרות פתורות") + (f" ל{where}" if where else "") + ". לומדים בחינם, צעד אחרי צעד.",
+         (f"{name}: {len(ids)} סרטוני הסבר, תרגול ושאלות בגרות פתורות" if len(ids) > 1 else f"{name}: סרטון הסבר, תרגול ושאלות בגרות פתורות") + (f" ל{where_s}" if where_s else "") + ". לומדים בחינם, צעד אחרי צעד.",
          f"{name} – סרטוני הסבר ותרגול",
          intro + CTA(up) + sections + rel_html,
          [(SITE, "index.html"), ("כל הנושאים", "m/"), (name, f"m/topic-{tid}.html")],
