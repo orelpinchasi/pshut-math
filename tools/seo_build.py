@@ -18,6 +18,15 @@ os.chdir(ROOT)
 E = lambda s: html.escape(str(s), quote=True)
 TODAY = datetime.date.today().isoformat()
 
+# תאריך העלאה קבוע לכל סרטון בגרות: נשמר פעם אחת בקובץ, כדי שהדפים לא ישתנו בשכפול חלקי (shallow) של המאגר
+UPLOAD_DATES_F = "tools/seo/upload_dates.json"
+UPLOAD_DATES = json.load(open(UPLOAD_DATES_F, encoding="utf-8")) if os.path.exists(UPLOAD_DATES_F) else {}
+def upload_date(mp4):
+    if mp4 not in UPLOAD_DATES:   # סרטון חדש: תאריך ה-commit שהוסיף אותו, ואם אין – היום
+        UPLOAD_DATES[mp4] = subprocess.run(["git","log","--diff-filter=A","-1","--format=%cs","--",mp4],capture_output=True,text=True).stdout.strip() or TODAY
+        json.dump(dict(sorted(UPLOAD_DATES.items())), open(UPLOAD_DATES_F, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    return UPLOAD_DATES[mp4]
+
 # ---------- נתונים ----------
 idx = open("index.html", encoding="utf-8").read()
 def js_obj(name):
@@ -476,7 +485,7 @@ for q in BAG["q"]:
                 if yid: vid += f'<p class="note">▶️ <a href="https://www.youtube.com/watch?v={yid}" target="_blank" rel="noopener">לצפייה בסרטון ביוטיוב</a></p>'
                 vo = {"@type": "VideoObject", "name": f"פתרון בגרות {qid[2:]} ({qid}) {nm_s} – שאלה {x['n']}: {x.get('t','')}",
                       "description": f"פתרון מלא בווידאו לשאלה {x['n']} ({x.get('t','')}) בבחינת הבגרות במתמטיקה {qid}, {nm_s}: כל סעיף צעד אחרי צעד.",
-                      "thumbnailUrl": BASE + (th if os.path.exists(th) else "og-image.jpg"), "uploadDate": (subprocess.run(["git","log","-1","--format=%cs","--",mp4],capture_output=True,text=True).stdout.strip() or TODAY),
+                      "thumbnailUrl": BASE + (th if os.path.exists(th) else "og-image.jpg"), "uploadDate": upload_date(mp4),
                       "contentUrl": BASE + mp4, "inLanguage": "he", "url": f"{BASE}bagrut/{s['k']}.html#q{x['n']}"}
                 try:
                     sec = float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",mp4],capture_output=True,text=True).stdout)
