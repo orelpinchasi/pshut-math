@@ -378,7 +378,12 @@ def sess_nav(q, s):   # ניווט למועד הקודם (ישן יותר) ול�
     prv = ss[i + 1] if i + 1 < len(ss) else None; nxt = ss[i - 1] if i > 0 else None
     parts = ([f'→ המועד הקודם: <a href="{prv["k"]}.html" rel="prev">{q["id"]} – {E(sess_name(prv))}</a>'] if prv else []) \
           + ([f'המועד הבא: <a href="{nxt["k"]}.html" rel="next">{q["id"]} – {E(sess_name(nxt))}</a> ←'] if nxt else [])
-    return f'<p class="note sessnav">{" · ".join(parts)}</p>' if parts else ""
+    # המועד המקביל בשאלון השני של אותה רמה (למשל 35471 ↔ 35472 באותו מועד), כי ניגשים לשניהם באותה עונה
+    tw = next((o for o in BAG["q"] if o["lv"] == q["lv"] and o["id"] != q["id"]), None)
+    pk = tw and f'{tw["id"]}{s["k"][len(q["id"]):]}'
+    po = tw and next((o for o in tw["ss"] if o["k"] == pk), None)
+    pair = (f'<p class="note sessnav">📄 באותו מועד, בשאלון השני של הרמה: <a href="{pk}.html">בגרות {tw["id"]} – {E(sess_name(po))}</a></p>') if po else ""
+    return (f'<p class="note sessnav">{" · ".join(parts)}</p>' if parts else "") + pair
 def sess_faq(q, s, lv, nm, solved=None, nsv=0, nq=0):
     """שאלות נפוצות לדף מועד – רק מתוך הנתונים. מחזיר (html, FAQPage)."""
     qid, nm_s = q["id"], sess_name(s); hy = s.get("hy", "").replace('"', "״")
