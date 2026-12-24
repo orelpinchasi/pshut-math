@@ -523,7 +523,7 @@ for q in BAG["q"]:
 
 # ---------- דפי מרכז לפי רמה: 3 / 4 / 5 יחידות ----------
 LV_CODES = {"3": ("3a", "3b"), "4": ("4a", "4b"), "5": ("5a", "5b")}
-lv_cards = ""
+lv_cards = ""; LV_LINKS = []
 for n, gc in LV_CODES.items():
     qs_l = [q for q in BAG["q"] if q["lv"][0] == n]
     if not qs_l: continue
@@ -563,6 +563,7 @@ for n, gc in LV_CODES.items():
          [(SITE, "index.html"), ("בחינות בגרות", "bagrut/"), (lv, f"bagrut/{n}-yehidot.html")],
          [itemlist(ids_l), faq_ld])
     lv_cards += f'<a class="box" href="{n}-yehidot.html"><b>{E(lv)}</b><span>שאלונים {" ו-".join(q["id"] for q in qs_l)}</span></a>'
+    LV_LINKS.append(f'<a href="bagrut/{n}-yehidot.html">בגרות במתמטיקה {E(lv)}</a>')
 
 page("bagrut/index.html", f"בחינות בגרות במתמטיקה עם פתרונות – 3, 4 ו-5 יחידות | {SITE}",
      "כל בחינות הבגרות במתמטיקה בתוכנית החדשה: שאלונים 35371, 35372, 35471, 35472, 35571, 35572 – כל המועדים עם שאלון, פתרון וסרטוני הסבר.",
@@ -582,7 +583,7 @@ open("robots.txt", "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\n\nSit
 # ---------- קישורים קבועים בתחתית עמוד הבית ----------
 links = ('<nav class="seo-links" aria-label="מפת האתר"><div class="wrap">'
          '<div><b>לפי כיתה ושאלון</b>' + ('<a href="m/yesodi.html">מתמטיקה ליסודי א׳–ו׳</a>' if YES else "") + "".join(f'<a href="m/{g[1]}.html">{E(g[3])}</a>' for g in GROUPS) + ('<a href="m/worksheets.html">דפי עבודה במתמטיקה להדפסה</a>' if WS else "") + '</div>'
-         '<div><b>בחינות בגרות</b>' + "".join(f'<a href="bagrut/{q["id"]}.html">שאלון {q["id"]} – {E(q["lv"].replace(chr(34),"״"))}</a>' for q in BAG["q"]) + '</div>'
+         '<div><b>בחינות בגרות</b>' + "".join(LV_LINKS) + "".join(f'<a href="bagrut/{q["id"]}.html">שאלון {q["id"]} – {E(q["lv"].replace(chr(34),"״"))}</a>' for q in BAG["q"]) + '</div>'
          '<div><b>נושאים</b>' + "".join(f'<a href="m/topic-{tid}.html">{E(t["name"])}</a>' for tid, t in TOPICS.items() if any(v[1]==tid for v in VIDEOS)) + '</div>'
          '</div></nav>')
 s = open("index.html", encoding="utf-8").read()
