@@ -43,3 +43,4 @@ footer{color:var(--muted);font-size:14px;padding:30px 0 40px;margin-top:40px;bor
 .faq details{border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:10px 14px;margin:8px 0}
 .faq summary{cursor:pointer;font-weight:700}
 .faq p{margin:8px 0 0}
+.newlist{list-style:none;padding:0}.newlist li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}.newlist small{color:var(--muted)}.newlist small a{color:var(--night2)}
