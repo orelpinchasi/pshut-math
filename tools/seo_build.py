@@ -572,8 +572,34 @@ page("bagrut/index.html", f"בחינות בגרות במתמטיקה עם פתר
      "כל בחינות הבגרות במתמטיקה בתוכנית החדשה: שאלונים 35371, 35372, 35471, 35472, 35571, 35572 – כל המועדים עם שאלון, פתרון וסרטוני הסבר.",
      "בחינות בגרות במתמטיקה – שאלונים ופתרונות",
      f'<p class="lead">בחרו שאלון: כל המועדים משנת 2022 ועד היום, עם השאלון, הפתרון הרשמי וסרטוני הסבר לכל נושא. לחלק מהמועדים יש גם פתרון מלא בווידאו.</p><div class="boxes">{lv_cards}</div><h2>כל השאלונים</h2><div class="boxes">{bag_cards}</div>' + CTA("../")
-     + f'<p class="note">רוצים לתרגל לפי נושא? <a href="../m/">כל הסרטונים לפי כיתה ונושא</a> · <a href="../bagrut.html">עמוד הבגרות באתר</a></p>',
+     + f'<p class="note">🆕 <a href="../m/new.html">מה חדש באתר – פתרונות בגרות שנוספו לאחרונה</a> · רוצים לתרגל לפי נושא? <a href="../m/">כל הסרטונים לפי כיתה ונושא</a> · <a href="../bagrut.html">עמוד הבגרות באתר</a></p>',
      [(SITE, "index.html"), ("בחינות בגרות", "bagrut/")])
+
+# ---------- מה חדש באתר: פתרונות הבגרות בווידאו שנוספו לאחרונה (לפי upload_dates.json) ----------
+_last = {}
+for _mp4, _d in UPLOAD_DATES.items():
+    _k = os.path.basename(_mp4)[:-4].rsplit("_", 1)[0]
+    if os.path.exists(f"bagrut/{_k}.html") and os.path.exists(f"sol/{_k}.json"): _last[_k] = max(_last.get(_k, ""), _d)
+_recent = sorted(_last, key=lambda k: (_last[k], k), reverse=True)[:12]
+NEW_OK = bool(_recent)
+if NEW_OK:
+    _li, _ld = "", []
+    for _k in _recent:
+        _q = next(o for o in BAG["q"] if _k.startswith(o["id"] + "_")); _s = next(o for o in _q["ss"] if o["k"] == _k)
+        _d = json.load(open(f"sol/{_k}.json", encoding="utf-8"))
+        _sv = [x for x in _d["q"] if x.get("mp4") and os.path.exists(f"media/bagrut/{_k}_{x['n']}.mp4")]
+        _y, _m, _dd = _last[_k].split("-"); _nm = f"פתרון בגרות {_q['id']} {sess_name(_s)}"
+        _li += (f'<li><a href="../bagrut/{_k}.html"><b>{E(_nm)}</b></a> <small>({E(_q["lv"].replace(chr(34), "״"))} · עודכן {int(_dd)}.{int(_m)}.{_y} · {len(_sv)} שאלות בווידאו)</small>'
+                + ('<br><small>' + " · ".join(f'<a href="../bagrut/{_k}.html#q{x["n"]}">שאלה {x["n"]}' + (f" – {E(x['t'])}" if x.get("t") else "") + "</a>" for x in _sv) + "</small>" if _sv else "") + "</li>")
+        _ld.append({"@type": "ListItem", "position": len(_ld) + 1, "name": _nm, "url": f"{BASE}bagrut/{_k}.html"})
+    page("m/new.html", f"מה חדש באתר – פתרונות בגרות חדשים בווידאו | {SITE}",
+         f"פתרונות הבגרות במתמטיקה שנוספו לאתר לאחרונה: {len(_recent)} מועדים עם סרטון הסבר לכל שאלה ופתרון כתוב לכל סעיף – 3, 4 ו-5 יחידות.",
+         "מה חדש באתר",
+         f'<p class="lead">פתרונות הבגרות המלאים בווידאו שנוספו לאתר לאחרונה, מהחדש לישן. לכל שאלה יש סרטון הסבר, הדרך בכל סעיף והתשובה הסופית.</p>'
+         f'<ul class="newlist">{_li}</ul>' + CTA("../")
+         + '<p class="note">עוד באתר: <a href="../bagrut/">כל בחינות הבגרות</a> · <a href="../bagrut/3-yehidot.html">3 יח״ל</a> · <a href="../bagrut/4-yehidot.html">4 יח״ל</a> · <a href="../bagrut/5-yehidot.html">5 יח״ל</a> · <a href="index.html">כל הסרטונים לפי כיתה ונושא</a></p>',
+         [(SITE, "index.html"), ("מה חדש באתר", "m/new.html")],
+         [{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": _ld}])
 
 # ---------- sitemap + robots ----------
 MAIN = ["", "join.html", "bagrut.html", "solve.html", "worksheets.html", "yesodi.html", "learn.html", "lesson.html", "privacy.html", "accessibility.html", "terms.html"]
@@ -586,7 +612,7 @@ open("robots.txt", "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\n\nSit
 # ---------- קישורים קבועים בתחתית עמוד הבית ----------
 links = ('<nav class="seo-links" aria-label="מפת האתר"><div class="wrap">'
          '<div><b>לפי כיתה ושאלון</b>' + ('<a href="m/yesodi.html">מתמטיקה ליסודי א׳–ו׳</a>' if YES else "") + "".join(f'<a href="m/{g[1]}.html">{E(g[3])}</a>' for g in GROUPS) + ('<a href="m/worksheets.html">דפי עבודה במתמטיקה להדפסה</a>' if WS else "") + '</div>'
-         '<div><b>בחינות בגרות</b>' + "".join(LV_LINKS) + "".join(f'<a href="bagrut/{q["id"]}.html">שאלון {q["id"]} – {E(q["lv"].replace(chr(34),"״"))}</a>' for q in BAG["q"]) + '</div>'
+         '<div><b>בחינות בגרות</b>' + ('<a href="m/new.html">מה חדש באתר – פתרונות בגרות חדשים</a>' if NEW_OK else "") + "".join(LV_LINKS) + "".join(f'<a href="bagrut/{q["id"]}.html">שאלון {q["id"]} – {E(q["lv"].replace(chr(34),"״"))}</a>' for q in BAG["q"]) + '</div>'
          '<div><b>נושאים</b>' + "".join(f'<a href="m/topic-{tid}.html">{E(t["name"])}</a>' for tid, t in TOPICS.items() if any(v[1]==tid for v in VIDEOS)) + '</div>'
          '</div></nav>')
 s = open("index.html", encoding="utf-8").read()
