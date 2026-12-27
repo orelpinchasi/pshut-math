@@ -622,6 +622,25 @@ if "<!--seo-links-->" in s:
 else:
     s = s.replace("</footer>", block + "\n</footer>", 1) if "</footer>" in s else s.replace("</body>", block + "\n</body>", 1)
 open("index.html", "w", encoding="utf-8").write(s)
+
+# ---------- שורת קישורים קצרה בתחתית solve.html ו-lesson.html (דפים דינמיים) ----------
+mini = ('<nav class="seo-mini" aria-label="עוד באתר" style="margin-top:10px;line-height:2">עוד באתר: '
+        + " · ".join(['<a href="m/index.html">כל הנושאים לפי כיתה</a>', '<a href="bagrut/index.html">בחינות בגרות עם פתרונות</a>']
+                     + (['<a href="m/new.html">מה חדש באתר</a>'] if NEW_OK else [])
+                     + (['<a href="m/yesodi.html">יסודי א׳–ו׳</a>'] if YES else [])
+                     + [f'<a href="m/{g[1]}.html">{E(g[3])}</a>' for g in GROUPS if g[1].startswith("kita-")]
+                     + [l.replace("בגרות במתמטיקה ", "בגרות ") for l in LV_LINKS])
+        + '</nav>')
+for _f in ("solve.html", "lesson.html"):
+    if not os.path.exists(_f):
+        continue
+    _s = open(_f, encoding="utf-8").read()
+    _b = f"<!--seo-mini-->{mini}<!--/seo-mini-->"
+    if "<!--seo-mini-->" in _s:
+        _s = re.sub(r"<!--seo-mini-->.*?<!--/seo-mini-->", lambda m: _b, _s, flags=re.S)
+    elif "</footer>" in _s:
+        _s = _s.replace("</footer>", _b + "</footer>", 1)
+    open(_f, "w", encoding="utf-8").write(_s)
 print(f"{len(PAGES)} pages, {len(urls)} sitemap urls")
 
 # ---------- בדיקת קישורים פנימיים שבורים (אזהרה בלבד) ----------
