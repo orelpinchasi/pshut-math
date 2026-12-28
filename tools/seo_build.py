@@ -284,7 +284,18 @@ for code, slug, short, full, grades, (lv, gk) in GROUPS:
         bag += ('<p class="note">🖨️ דפי עבודה להדפסה: ' + " · ".join(
             f'<a href="worksheets.html#w-{E(w)}">{E(_WSG[w]["t"])} ({"דף אחד" if nw(w) == 1 else f"{nw(w)} דפים"})</a>' for w in wsl) + "</p>")
     is_mid = lv == "mid"
-    lead = (f"<p class=\"lead\">כל סרטוני ההסבר במתמטיקה ל<b>{E(short)}</b> – {len(allids)} סרטונים לפי הנושאים בתוכנית הלימודים: "
+    # 2026-12-28: "כך זה נראה בבגרות" – 2–3 שאלות 3 יח״ל (35371/35372) פתורות בווידאו מנושאי הכיתה, נושא אחד לכל שאלה
+    if is_mid:
+        _bq, _seen = [], set()
+        for t in tids:
+            r = next((r for r in SOLVED_BY_TOPIC.get(t, []) if r[3] in ("35371", "35372") and (r[0], r[1]) not in _seen), None)
+            if r: _bq.append((t, r)); _seen.add((r[0], r[1]))
+            if len(_bq) >= 3: break
+        if _bq:
+            bag += ('<p class="note">🎓 כך זה נראה בבגרות (3 יח״ל), שאלות פתורות בווידאו: ' + " · ".join(
+                f'<a href="../bagrut/{k}.html#q{n}">{E(TOPICS[t]["name"])} – בגרות {qd} {E(lb)}, שאלה {n}</a>'
+                for t, (k, n, tt, qd, lb) in _bq) + "</p>")
+    lead =(f"<p class=\"lead\">כל סרטוני ההסבר במתמטיקה ל<b>{E(short)}</b> – {len(allids)} סרטונים לפי הנושאים בתוכנית הלימודים: "
             + ", ".join(E(TOPICS[t]["name"]) for t in tids[:8]) + (" ועוד" if len(tids) > 8 else "") + ". "
             + ("מתאים לתרגול לקראת מבחנים ולחזרה על החומר." if is_mid else f"מתאים לכיתות {E(grades)} ולהכנה לבגרות.") + "</p>")
     # כותרת לגוגל: מתחילה במילים שמחפשים ("מתמטיקה כיתה ט׳" / "מתמטיקה 4 יחידות שאלון 35471"), עד 60 תווים
