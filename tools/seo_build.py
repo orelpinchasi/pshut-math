@@ -423,12 +423,17 @@ for q in BAG["q"]:
         ids = [x[0] for x in p["v"]]; pids += ids
         parts += f'<h3>{E(p["t"])} <small>{E(p.get("d",""))}</small></h3>' + vlist(ids, up)
     rows = ""
+    # השאלון השני של אותה רמה – לעמודת "המועד המקביל" (רק כשהמועד קיים בנתונים שלו)
+    twq = next((o for o in BAG["q"] if o["lv"] == q["lv"] and o["id"] != q["id"]), None)
+    twk = {o["k"] for o in twq["ss"]} if twq else set()
     for s in q["ss"]:
         full = os.path.exists(f"sol/{s['k']}.json")
+        pk = twq and f'{twq["id"]}{s["k"][len(qid):]}'
+        pair_td = f'<td><a href="{pk}.html" title="בגרות {twq["id"]} – {E(sess_name(s))}">{twq["id"]}</a></td>' if pk in twk else '<td>–</td>'
         sol_link = f'<a class="go" href="{s["k"]}.html">▶ פתרון מלא בווידאו</a>' if full else f'<a href="{s["k"]}.html">דף המועד ←</a>'
         rows += (f'<tr><td><b>{E(sess_name(s))}</b> <small>{E(s.get("hy","").replace(chr(34),"״"))}</small></td>'
                  + (f'<td><a href="{E(s["pdf"])}" target="_blank" rel="noopener">השאלון</a></td>' if s.get("pdf") else '<td>–</td>')
-                 + (f'<td><a href="{E(s["sol"])}" target="_blank" rel="noopener">פתרון רשמי</a></td>' if s.get("sol") else '<td>–</td>') + f'<td>{sol_link}</td></tr>')
+                 + (f'<td><a href="{E(s["sol"])}" target="_blank" rel="noopener">פתרון רשמי</a></td>' if s.get("sol") else '<td>–</td>') + f'<td>{sol_link}</td>' + pair_td + '</tr>')
     years = sorted({s["k"].split("_")[1] for s in q["ss"]})
     title = f"בגרות {qid[2:]} ({qid}) במתמטיקה {lv} – כל המועדים {years[0]}–{years[-1]} עם פתרונות | {SITE}"
     desc = f"פתרון בגרות {qid[2:]} – שאלון {qid}, {lv}, {nm} (כיתה {gr}): כל בחינות הבגרות {years[0]}–{years[-1]}, חורף וקיץ, עם השאלון והפתרון, וסרטוני הסבר לכל נושא בשאלון."
@@ -449,7 +454,7 @@ for q in BAG["q"]:
          f'<p class="lead">שאלון <b>{qid}</b> הוא {E(nm)} של מתמטיקה ב<b>{E(lv)}</b> (כיתה {E(gr)}, {E(q.get("w",""))} מהציון). '
          f'כאן כל הבחינות מהשנים {years[0]}–{years[-1]} – השאלון והפתרון הרשמי של משרד החינוך לכל מועד – וסרטוני הסבר על כל נושא שמופיע בבחינה.</p>'
          + CTA(up)
-         + f'<h2>בחינות קודמות ופתרונות</h2><div class="tw"><table><thead><tr><th>מועד</th><th>שאלון</th><th>פתרון</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>'
+         + f'<h2>בחינות קודמות ופתרונות</h2><div class="tw"><table><thead><tr><th>מועד</th><th>שאלון</th><th>פתרון</th><th></th><th>השאלון השני</th></tr></thead><tbody>{rows}</tbody></table></div>'
          + f'<p class="note">דף נוסחאות: <a href="{E(BAG["formula"].get(lv[0], ""))}" target="_blank" rel="noopener">דף הנוסחאות ל{E(lv)}</a></p>'
          + f'<p class="note">📚 <a href="{lv[0]}-yehidot.html">כל הבגרות במתמטיקה {E(lv)} – שני השאלונים וכל המועדים</a></p>'
          + f'<h2>סרטוני הסבר לפי הנושאים בשאלון</h2>{parts}' + faq_html,
