@@ -221,10 +221,16 @@ for tid, t in TOPICS.items():
             if len(rel) >= 6: break
         if len(rel) >= 6: break
     rel_html = ""
-    if rel:
+    # דפי המרכז לפי רמה (3/4/5 יח״ל) של השאלונים שהנושא שייך אליהם
+    _lvs = []
+    for g in gs:
+        _q0 = next((q for q in BAG["q"] if q["id"] == BAG_FOR.get(g)), None)
+        if _q0 and _q0["lv"][0] in "345" and _q0["lv"] not in _lvs: _lvs.append(_q0["lv"])
+    lv_li = "".join(f'<li><a href="../bagrut/{l[0]}-yehidot.html">🎓 בגרות במתמטיקה {E(l.replace(chr(34), "״"))} – כל השאלונים והמועדים</a></li>' for l in _lvs)
+    if rel or lv_li:
         rel_html = '<h2>נושאים קשורים</h2><ul class="toc">' + "".join(f'<li><a href="topic-{o}.html">{E(TOPICS[o]["name"])}</a></li>' for o in rel)
         rel_html += "".join(f'<li><a href="../bagrut/{BAG_FOR[g]}.html">📝 בגרות – שאלון {BAG_FOR[g]}: כל המועדים</a></li>' for g in gs if g in BAG_FOR)
-        rel_html += "</ul>"
+        rel_html += lv_li + "</ul>"
     # המועדים האחרונים של שאלון הבגרות שהנושא שייך אליו (ss ממוין מהחדש לישן)
     BQ = {q["id"]: q for q in BAG["q"]}
     recent = ""
