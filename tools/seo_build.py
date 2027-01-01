@@ -374,6 +374,8 @@ if WS:
          [(SITE, "index.html"), ("כל הנושאים", "m/"), ("דפי עבודה", "m/worksheets.html")])
 
 # ---------- אינדקס נושאים ----------
+# יש דף "מה חדש באתר" (m/new.html) כשיש לפחות פתרון בגרות מלא בווידאו עם תאריך ב-upload_dates.json
+HAS_NEW = any(os.path.exists(f"sol/{os.path.basename(_m)[:-4].rsplit('_', 1)[0]}.json") for _m in UPLOAD_DATES)
 cards = ('<a class="box" href="yesodi.html"><b>יסודי א׳–ו׳</b><span>מתמטיקה ליסודי – כל הנושאים</span></a>' if YES else "") + "".join(f'<a class="box" href="{g[1]}.html"><b>{E(g[2])}</b><span>{E(g[3])}</span></a>' for g in GROUPS) + ('<a class="box" href="worksheets.html"><b>דפי עבודה</b><span>דפי עבודה להדפסה לפי כיתה</span></a>' if WS else "")
 lv_top = "".join(f'<a class="box" href="../bagrut/{n}-yehidot.html"><b>בגרות {E(ql[0]["lv"].replace(chr(34), "״"))}</b><span>שאלונים {" ו-".join(q["id"] for q in ql)} – כל המועדים ופתרונות</span></a>'
                  for n in "345" for ql in [[q for q in BAG["q"] if q["lv"][0] == n]] if ql)   # קיצור לדפי 3/4/5 יחידות
@@ -384,6 +386,7 @@ page("m/index.html", f"סרטוני מתמטיקה לפי כיתה ונושא �
      "סרטוני מתמטיקה לפי כיתה ונושא",
      f'<p class="lead">{len(VIDEOS)} סרטוני הסבר, תרגול ושאלות בגרות פתורות – מכיתה ז׳ ועד 5 יחידות. בחרו כיתה או שאלון:</p><div class="boxes">{cards}</div>'
      + (f'<h2>בגרות במתמטיקה לפי רמה</h2><div class="boxes">{lv_top}</div>' if lv_top else "")
+     + ('<p class="note">🆕 <a href="new.html">מה חדש באתר – פתרונות בגרות שנוספו לאחרונה בווידאו</a></p>' if HAS_NEW else "")
      + CTA("../") + f'<h2>כל הנושאים</h2><ul class="cols">{tl}</ul>',
      [(SITE, "index.html"), ("כל הנושאים", "m/")])
 
@@ -584,6 +587,7 @@ for n, gc in LV_CODES.items():
          f'<p class="lead">כל מה שצריך לבגרות במתמטיקה <b>{E(lv)}</b> במקום אחד: {len(qs_l)} השאלונים, כל המועדים מהשנים {yrs[0]}–{yrs[-1]} עם השאלון והפתרון הרשמי, וסרטוני הסבר לפי נושא.</p>'
          f'<div class="boxes">{boxes}</div>'
          f'<p class="note">📐 <a href="{E(BAG["formula"].get(n, ""))}" target="_blank" rel="noopener">דף הנוסחאות ל{E(lv)}</a></p>'
+         + ('<p class="note">🆕 <a href="../m/new.html">מה חדש באתר – פתרונות בגרות שנוספו לאחרונה בווידאו</a></p>' if HAS_NEW else "")
          + CTA(up) + f'<h2>כל המועדים</h2>{sess}'
          + f'<h2>סרטוני הסבר לפי שאלון</h2><ul class="toc">{grp}</ul>'
          + (f'<h2>הנושאים ב{E(lv)}</h2><ul class="cols">{tl_l}</ul>' if tl_l else "") + faq_html,
